@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <PackageId>Luolan.AwA.FluentUI</PackageId>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);AWA_ORIGINAL_MEDIA</DefineConstants>
     <Description>Native AwAUI controls and motion resources based on WinUIonWeb.</Description>

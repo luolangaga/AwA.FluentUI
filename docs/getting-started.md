@@ -16,7 +16,7 @@ $upstream = 'https://api.nuget.org/v3/index.json'
 ```powershell
 dotnet new console -n HelloAwA -f net10.0 --no-restore
 cd HelloAwA
-dotnet add package AwA.FluentUI --version 0.1.0-preview.3 --no-restore
+dotnet add package Luolan.AwA.FluentUI --version 0.1.0-preview.3 --no-restore
 dotnet add package AwAUI.Desktop.Windows --version 0.2.22 --no-restore
 dotnet restore --source "$packages" --source "$upstream"
 ```

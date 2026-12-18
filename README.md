@@ -23,7 +23,7 @@
 ## 开始使用
 
 - **只想试用：** 在本仓库 Releases 页面下载 Windows x64 Gallery ZIP，完整解压后启动 Gallery。私有仓库附件需要相应的 GitHub 访问权限。
-- **在项目里用：** 从同一页下载 `AwA.FluentUI` 的 `.nupkg`，按[快速开始](docs/getting-started.md)用本地 NuGet 源安装。这里不假定该包已发布到 nuget.org。
+- **在项目里用：** 从同一页下载 `Luolan.AwA.FluentUI` 的 `.nupkg`，按[快速开始](docs/getting-started.md)用本地 NuGet 源安装。这里不假定该包已发布到 nuget.org。
 - **从源码运行：** 安装 .NET 10 SDK，在仓库根目录执行：
 
 ```powershell
