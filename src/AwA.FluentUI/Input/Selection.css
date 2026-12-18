@@ -1,0 +1,160 @@
+.fw-input-field { display:inline-flex; flex-direction:column; gap:4px; align-items:flex-start; font-size:14px; line-height:20px; color:var(--TextFillColorPrimaryBrush); }
+.fw-input-field.fw-disabled { color:var(--TextFillColorDisabledBrush); }
+.fw-input-check, .fw-input-radio, .fw-input-switch {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:8px; min-width:120px; min-height:32px;
+  border:0; border-radius:2px; padding:0; background:transparent; color:var(--TextFillColorPrimaryBrush);
+  font-size:14px; font-weight:400; line-height:20px; text-align:left; user-select:none; cursor:pointer;
+}
+.fw-input-check:disabled, .fw-input-radio:disabled, .fw-input-switch:disabled { opacity:1; color:var(--TextFillColorDisabledBrush); cursor:default; }
+.fw-input-check > [part="indicator"], .fw-input-radio > [part="indicator"], .fw-input-switch > [part="indicator"] {
+  position:relative; flex-shrink:0; box-sizing:border-box; width:20px; height:20px;
+  display:flex; align-items:center; justify-content:center; border-radius:4px; border:1px solid var(--ControlStrongStrokeColorDefaultBrush);
+  background-color:var(--ControlFillColorDefaultBrush); transition:background-color 83ms linear,border-color 83ms linear;
+}
+.fw-input-check > [part="indicator"] { background-color:var(--CheckBoxCheckBackgroundFillUnchecked); border-color:var(--CheckBoxCheckBackgroundStrokeUnchecked); }
+.fw-input-check:hover > [part="indicator"] { background-color:var(--CheckBoxCheckBackgroundFillUncheckedPointerOver); border-color:var(--CheckBoxCheckBackgroundStrokeUncheckedPointerOver); }
+.fw-input-check:active > [part="indicator"] { background-color:var(--CheckBoxCheckBackgroundFillUncheckedPressed); border-color:var(--CheckBoxCheckBackgroundStrokeUncheckedPressed); }
+.fw-input-check:disabled > [part="indicator"] { background-color:var(--CheckBoxCheckBackgroundFillUncheckedDisabled); border-color:var(--CheckBoxCheckBackgroundStrokeUncheckedDisabled); }
+.fw-input-check[data-state="checked"] > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundChecked); background-color:var(--CheckBoxCheckBackgroundFillChecked); border-color:var(--CheckBoxCheckBackgroundStrokeChecked); }
+.fw-input-check[data-state="checked"]:hover > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundCheckedPointerOver); background-color:var(--CheckBoxCheckBackgroundFillCheckedPointerOver); border-color:var(--CheckBoxCheckBackgroundStrokeCheckedPointerOver); }
+.fw-input-check[data-state="checked"]:active > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundCheckedPressed); background-color:var(--CheckBoxCheckBackgroundFillCheckedPressed); border-color:var(--CheckBoxCheckBackgroundStrokeCheckedPressed); }
+.fw-input-check[data-state="checked"]:disabled > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundCheckedDisabled); background-color:var(--CheckBoxCheckBackgroundFillCheckedDisabled); border-color:var(--CheckBoxCheckBackgroundStrokeCheckedDisabled); }
+.fw-input-check[data-state="mixed"] > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundIndeterminate); background-color:var(--CheckBoxCheckBackgroundFillIndeterminate); border-color:var(--CheckBoxCheckBackgroundStrokeIndeterminate); }
+.fw-input-check[data-state="mixed"]:hover > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundIndeterminatePointerOver); background-color:var(--CheckBoxCheckBackgroundFillIndeterminatePointerOver); border-color:var(--CheckBoxCheckBackgroundStrokeIndeterminatePointerOver); }
+.fw-input-check[data-state="mixed"]:active > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundIndeterminatePressed); background-color:var(--CheckBoxCheckBackgroundFillIndeterminatePressed); border-color:var(--CheckBoxCheckBackgroundStrokeIndeterminatePressed); }
+.fw-input-check[data-state="mixed"]:disabled > [part="indicator"] { color:var(--CheckBoxCheckGlyphForegroundIndeterminateDisabled); background-color:var(--CheckBoxCheckBackgroundFillIndeterminateDisabled); border-color:var(--CheckBoxCheckBackgroundStrokeIndeterminateDisabled); }
+.fw-input-check[data-state="checked"] [part="mark"] { width:6px; height:11px; margin-bottom:2px; border:0; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); background:transparent; animation:fw-check-in 167ms cubic-bezier(0,0,0,1); }
+.fw-input-check[data-state="mixed"] [part="mark"] { width:10px; height:2px; border:0; border-radius:1px; background:currentColor; transform:none; animation:fw-mark-in 167ms cubic-bezier(0,0,0,1); }
+@keyframes fw-check-in { from { transform:rotate(45deg) scale(0); } to { transform:rotate(45deg) scale(1); } }
+@keyframes fw-mark-in { from { transform:scale(0); } to { transform:scale(1); } }
+.fw-input-radio > [part="indicator"] { border-radius:50%; background-color:var(--RadioButtonOuterEllipseFill); border-color:var(--RadioButtonOuterEllipseStroke); }
+.fw-input-radio:hover > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseFillPointerOver); border-color:var(--RadioButtonOuterEllipseStrokePointerOver); }
+.fw-input-radio:active > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseFillPressed); border-color:var(--RadioButtonOuterEllipseStrokePressed); }
+.fw-input-radio:disabled > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseFillDisabled); border-color:var(--RadioButtonOuterEllipseStrokeDisabled); }
+.fw-input-radio[data-state="checked"] > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseCheckedFill); border-color:var(--RadioButtonOuterEllipseCheckedStroke); }
+.fw-input-radio[data-state="checked"]:hover > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseCheckedFillPointerOver); border-color:var(--RadioButtonOuterEllipseCheckedStrokePointerOver); }
+.fw-input-radio[data-state="checked"]:active > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseCheckedFillPressed); border-color:var(--RadioButtonOuterEllipseCheckedStrokePressed); }
+.fw-input-radio[data-state="checked"]:disabled > [part="indicator"] { background-color:var(--RadioButtonOuterEllipseCheckedFillDisabled); border-color:var(--RadioButtonOuterEllipseCheckedStrokeDisabled); }
+.fw-input-radio [part="mark"] { width:12px; height:12px; border-radius:50%; background-color:var(--RadioButtonCheckGlyphFill); animation:fw-mark-in 167ms cubic-bezier(0,0,0,1); transition:transform 167ms cubic-bezier(0,0,0,1); }
+.fw-input-radio:hover [part="mark"] { transform:scale(1.1667); background-color:var(--RadioButtonCheckGlyphFillPointerOver); }
+.fw-input-radio:active [part="mark"] { transform:scale(.8333); background-color:var(--RadioButtonCheckGlyphFillPressed); }
+.fw-input-radio:disabled [part="mark"] { transform:scale(1.1667); background-color:var(--RadioButtonCheckGlyphFillDisabled); }
+.fw-input-switch { gap:12px; min-height:40px; min-width:154px; }
+/* Keep the 1 DIP layout border for the knob anchor, but paint the track in two layers.
+   WinUI's off shape fills to the middle of its centered stroke. The on track has no
+   visible stroke outside high contrast. */
+.fw-input-switch > [part="indicator"] {
+  width:40px; border-radius:10px; border-color:transparent; background-color:transparent; transition:none;
+  --fw-switch-fill:var(--ToggleSwitchFillOff); --fw-switch-stroke:var(--ToggleSwitchStrokeOff);
+}
+.fw-input-switch > [part="indicator"]::before,
+.fw-input-switch > [part="indicator"]::after {
+  content:""; position:absolute; box-sizing:border-box; pointer-events:none;
+}
+.fw-input-switch > [part="indicator"]::before {
+  left:-.5px; right:-.5px; top:-.5px; bottom:-.5px; border-radius:9.5px;
+  background-color:var(--fw-switch-fill);
+}
+.fw-input-switch > [part="indicator"]::after {
+  left:-1px; right:-1px; top:-1px; bottom:-1px; border-radius:10px;
+  border:1px solid var(--fw-switch-stroke);
+}
+.fw-input-switch:hover > [part="indicator"] { --fw-switch-fill:var(--ToggleSwitchFillOffPointerOver); --fw-switch-stroke:var(--ToggleSwitchStrokeOffPointerOver); }
+.fw-input-switch:active[data-fw-pointer-pressed="true"] > [part="indicator"] { --fw-switch-fill:var(--ToggleSwitchFillOffPressed); --fw-switch-stroke:var(--ToggleSwitchStrokeOffPressed); }
+.fw-input-switch:disabled > [part="indicator"] { --fw-switch-fill:var(--ToggleSwitchFillOffDisabled); --fw-switch-stroke:var(--ToggleSwitchStrokeOffDisabled); }
+.fw-input-switch[data-state="checked"] > [part="indicator"] {
+  --fw-switch-fill:var(--ToggleSwitchFillOn); --fw-switch-stroke:var(--fw-switch-on-stroke,transparent);
+}
+.fw-input-switch[data-state="checked"]:hover > [part="indicator"] { --fw-switch-fill:var(--ToggleSwitchFillOnPointerOver); --fw-switch-stroke:var(--fw-switch-on-stroke-hover,transparent); }
+.fw-input-switch[data-state="checked"]:active[data-fw-pointer-pressed="true"] > [part="indicator"] { --fw-switch-fill:var(--ToggleSwitchFillOnPressed); --fw-switch-stroke:var(--fw-switch-on-stroke-pressed,transparent); }
+.fw-input-switch[data-state="checked"]:disabled > [part="indicator"] { --fw-switch-fill:var(--ToggleSwitchFillOnDisabled); --fw-switch-stroke:var(--fw-switch-on-stroke-disabled,transparent); }
+.fw-input-switch[data-state="checked"] > [part="indicator"]::before {
+  left:-1px; right:-1px; top:-1px; bottom:-1px; border-radius:10px; transition:background-color 83ms linear;
+}
+.fw-input-switch[data-state="checked"] > [part="indicator"]::after { transition:border-color 83ms linear; }
+:root[data-theme="high-contrast"] .fw-input-switch {
+  --fw-switch-on-stroke:var(--ToggleSwitchStrokeOn);
+  --fw-switch-on-stroke-hover:var(--ToggleSwitchStrokeOnPointerOver);
+  --fw-switch-on-stroke-pressed:var(--ToggleSwitchStrokeOnPressed);
+  --fw-switch-on-stroke-disabled:var(--ToggleSwitchStrokeOnDisabled);
+}
+.fw-input-switch [part="thumb"] {
+  position:absolute; z-index:1; left:2.5px; top:3px; width:12px; height:12px; border-radius:7px; background-color:var(--ToggleSwitchKnobFillOff);
+  translate:0px; transform:translateX(0px) scale(1,1); transition:translate 383ms cubic-bezier(.1,.9,.2,1), transform 83ms cubic-bezier(0,0,0,1);
+}
+.fw-input-switch:hover [part="thumb"] { transform:translateX(0px) scale(1.1667,1.1667); background-color:var(--ToggleSwitchKnobFillOffPointerOver); }
+.fw-input-switch:active[data-fw-pointer-pressed="true"] [part="thumb"] { transform:translateX(2px) scale(1.4167,1.1667); background-color:var(--ToggleSwitchKnobFillOffPressed); }
+.fw-input-switch:disabled [part="thumb"] { translate:0px; transform:translateX(0px) scale(1,1); background-color:var(--ToggleSwitchKnobFillOffDisabled); }
+/* WinUI blends the incoming knob on switch-on; switch-off swaps fills immediately.
+   Keep that opacity animation separate from hover/press colors and knob translation. */
+.fw-input-switch [part="thumb"]::after {
+  content:""; position:absolute; left:0; top:0; right:0; bottom:0; border-radius:inherit;
+  background-color:var(--fw-switch-on-knob,var(--ToggleSwitchKnobFillOn)); opacity:0;
+}
+.fw-input-switch[data-state="checked"] [part="thumb"]::after { opacity:1; transition:opacity 83ms linear; }
+.fw-input-switch[data-state="checked"] [part="thumb"] { translate:20px; transform:translateX(0px) scale(1,1); --fw-switch-on-knob:var(--ToggleSwitchKnobFillOn); }
+.fw-input-switch[data-state="checked"]:hover [part="thumb"] { translate:20px; transform:translateX(0px) scale(1.1667,1.1667); --fw-switch-on-knob:var(--ToggleSwitchKnobFillOnPointerOver); }
+.fw-input-switch[data-state="checked"]:active[data-fw-pointer-pressed="true"] [part="thumb"] { translate:20px; transform:translateX(-1px) scale(1.4167,1.1667); --fw-switch-on-knob:var(--ToggleSwitchKnobFillOnPressed); }
+.fw-input-switch[data-state="checked"]:disabled [part="thumb"] { translate:20px; transform:translateX(0px) scale(1,1); --fw-switch-on-knob:var(--ToggleSwitchKnobFillOnDisabled); }
+.fw-input-switch.fw-switch-dragging[data-state] [part="thumb"] { translate:var(--fw-switch-offset); transform:translateX(0px) scale(1.4167,1.1667); transition:none; }
+
+/* Off-to-on Gallery capture: reposition fits about 383ms; sizing stays on the independent 83ms track. */
+@media (prefers-reduced-motion: reduce) {
+  .fw-input-switch[data-state="checked"] > [part="indicator"]::before, .fw-input-switch[data-state="checked"] > [part="indicator"]::after, .fw-input-switch [part="thumb"], .fw-input-switch[data-state="checked"] [part="thumb"]::after { transition:none; }
+}
+
+/* WinUI changes the check plate immediately and reveals the AnimatedAccept path
+   separately. Reduced motion uses its settled vector frame. */
+.fw-input-check { position:relative; }
+.fw-input-check > [part="indicator"] { transition:none; }
+.fw-input-check [part="mark"] { display:none; }
+.fw-input-check .fw-check-vector {
+    position:absolute; left:0; top:50%; transform:translateY(-50%);
+    width:20px; height:20px; pointer-events:none; opacity:0;
+}
+.fw-input-check .fw-check-vector-animated {
+    margin-top:1px; color:var(--CheckBoxCheckGlyphForegroundUnchecked);
+}
+.fw-input-check .fw-check-vector-on { display:none; }
+.fw-input-check .fw-check-vector-on,
+.fw-input-check[data-state="checked"] .fw-check-vector-animated {
+    margin-top:1px; color:var(--CheckBoxCheckGlyphForegroundChecked);
+}
+.fw-input-check .fw-check-vector-mixed { color:var(--CheckBoxCheckGlyphForegroundIndeterminate); }
+.fw-input-check[data-state="checked"] .fw-check-vector-on,
+.fw-input-check[data-state="checked"] .fw-check-vector-animated,
+.fw-input-check[data-state="mixed"] .fw-check-vector-mixed { opacity:1; }
+.fw-input-check:hover .fw-check-vector-on,
+.fw-input-check[data-state="checked"]:hover .fw-check-vector-animated { color:var(--CheckBoxCheckGlyphForegroundCheckedPointerOver); }
+.fw-input-check:active .fw-check-vector-on,
+.fw-input-check[data-state="checked"]:active .fw-check-vector-animated { color:var(--CheckBoxCheckGlyphForegroundCheckedPressed); }
+.fw-input-check:disabled .fw-check-vector-on,
+.fw-input-check[data-state="checked"]:disabled .fw-check-vector-animated { color:var(--CheckBoxCheckGlyphForegroundCheckedDisabled); }
+.fw-input-check:hover .fw-check-vector-mixed { color:var(--CheckBoxCheckGlyphForegroundIndeterminatePointerOver); }
+.fw-input-check:active .fw-check-vector-mixed { color:var(--CheckBoxCheckGlyphForegroundIndeterminatePressed); }
+.fw-input-check:disabled .fw-check-vector-mixed { color:var(--CheckBoxCheckGlyphForegroundIndeterminateDisabled); }
+@media (prefers-reduced-motion: reduce) {
+    .fw-input-check .fw-check-vector-animated { display:none; }
+    .fw-input-check .fw-check-vector-on { display:block; }
+}
+/* WinUI switches the plate brushes discretely and grows a separate preview dot
+   while an unselected radio is pressed. Selection itself still happens on release. */
+.fw-input-radio > [part="indicator"] { transition:none; }
+.fw-input-radio > [part="indicator"]::after {
+    content:""; position:absolute; left:50%; top:50%;
+    width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
+    background-color:var(--RadioButtonCheckGlyphFill); pointer-events:none;
+    opacity:0; transform:scale(.4);
+}
+.fw-input-radio[data-state="unchecked"]:active > [part="indicator"]::after {
+    opacity:1; transform:scale(1); transition:transform 167ms cubic-bezier(0,0,0,1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .fw-input-radio[data-state="unchecked"]:active > [part="indicator"]::after,
+    .fw-input-radio[data-state] [part="mark"] { transition:none; }
+}
+.fw-input-radio [part="mark"] {
+    transform: scale(0); opacity: 0;
+    transition: transform 167ms cubic-bezier(0,0,0,1), opacity 83ms linear;
+}
+.fw-input-radio[data-state="checked"] [part="mark"] { transform: scale(1); opacity: 1; }

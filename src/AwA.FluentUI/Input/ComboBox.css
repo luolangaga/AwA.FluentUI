@@ -1,0 +1,332 @@
+.fw-input-combo.aw-combobox, .fw-input-combo.aw-autocomplete-box > [part="container"] {
+  display:flex; align-items:center; box-sizing:border-box; justify-content:space-between; gap:12px;
+  min-width:128px; min-height:32px; border:1px solid var(--ButtonControlElevationBorderBrushSide, var(--ControlStrokeColorDefaultBrush));
+  border-top-color:var(--ButtonControlElevationBorderBrushTop, var(--ControlStrokeColorDefaultBrush));
+  border-bottom-color:var(--ButtonControlElevationBorderBrushBottom, var(--ControlStrokeColorSecondaryBrush));
+  padding:5px 11px; border-radius:4px; background-color:var(--ComboBoxBackground); color:var(--ComboBoxForeground);
+  font-size:14px; line-height:20px; font-weight:400; text-align:left;
+}
+.fw-input-combo.aw-combobox:hover, .fw-input-combo.aw-autocomplete-box > [part="container"]:hover { background-color:var(--ComboBoxBackgroundPointerOver); color:var(--ComboBoxForegroundPointerOver); }
+.fw-input-combo.aw-combobox:active { background-color:var(--ComboBoxBackgroundPressed); border-color:var(--ComboBoxBorderBrushPressed); color:var(--ComboBoxForegroundPressed); }
+.fw-input-combo.aw-combobox[data-placeholder] .aw-combobox-value { color:var(--ComboBoxPlaceHolderForeground); }
+.fw-input-combo .aw-combobox-value { flex-grow:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fw-input-option { display:flex; align-items:center; gap:8px; min-width:0; color:inherit; font-size:14px; line-height:20px; }
+.fw-input-combo.aw-autocomplete-box { min-width:180px; }
+.fw-input-combo.aw-autocomplete-box > [part="container"] { padding:0; gap:0; }
+.fw-input-combo.aw-autocomplete-box > [part="container"]:focus-within { background-color:var(--ComboBoxBackgroundFocused); border-bottom-color:var(--AccentFillColorDefaultBrush); box-shadow:inset 0 -1px 0 var(--AccentFillColorDefaultBrush); }
+.fw-input-combo [part="input"] { border:0; outline:none; padding:5px 0 5px 11px; flex-grow:1; min-width:0; height:30px; background-color:transparent; color:inherit; font-size:14px; }
+.fw-input-combo .aw-autocomplete-box-button { display:flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:0; border-radius:4px; color:inherit; background-color:transparent; }
+.fw-input-combo .aw-autocomplete-box-button:hover { background-color:var(--ComboBoxDropDownBackgroundPointerOver); }
+.fw-input-combo .aw-autocomplete-box-button:active { background-color:var(--ComboBoxDropDownBackgroundPointerPressed); }
+.fw-input-combo.aw-combobox:disabled, .fw-input-combo.aw-autocomplete-box > [part="container"]:has(:disabled) { opacity:1; background-color:var(--ComboBoxBackgroundDisabled); border-color:var(--ComboBoxBorderBrushDisabled); color:var(--ComboBoxForegroundDisabled); }
+.fw-input-combo.aw-combobox[data-placeholder]:disabled .aw-combobox-value { color:var(--ComboBoxPlaceHolderForegroundDisabled); }
+/* Native popper surfaces are portaled outside the trigger. */
+.aw-combobox-popup, .aw-autocomplete-box-popup, .aw-menu-flyout-content, .aw-menu-content {
+  display:flex; flex-direction:column; gap:2px; padding:4px; overflow-y:auto; box-sizing:border-box;
+  background-color:var(--SolidBackgroundFillColorQuarternaryBrush, var(--aw-surface)); color:var(--ComboBoxDropDownForeground);
+  border:1px solid var(--ComboBoxDropDownBorderBrush); border-radius:8px; box-shadow:0 8px 16px rgba(0,0,0,.14);
+}
+.aw-combobox-popup[data-state="open"], .aw-autocomplete-box-popup[data-state="open"], .aw-menu-flyout-content[data-state="open"], .aw-menu-content[data-state="open"] { animation:fw-input-popup-in 167ms cubic-bezier(0,0,0,1); }
+.aw-combobox-popup[data-state="closed"], .aw-autocomplete-box-popup[data-state="closed"], .aw-menu-flyout-content[data-state="closed"], .aw-menu-content[data-state="closed"] { pointer-events:none; animation:fw-input-popup-out 83ms cubic-bezier(1,0,1,1) forwards; }
+@keyframes fw-input-popup-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fw-input-popup-out { from { opacity:1; } to { opacity:0; } }
+.aw-combobox-item, .aw-autocomplete-box-item, .aw-menu-flyout-item, .aw-menu-content .aw-menu-item {
+  position:relative; display:flex; flex-shrink:0; align-items:center; justify-content:flex-start; text-align:left;
+  min-height:32px; padding:6px 12px; border:0; border-radius:4px; font-size:14px; line-height:20px;
+  font-weight:400; color:var(--ComboBoxItemForeground); background-color:var(--ComboBoxItemBackground);
+  transition:background-color 83ms linear;
+}
+.aw-combobox-item:hover, .aw-combobox-item[data-highlighted], .aw-autocomplete-box-item:hover, .aw-autocomplete-box-item[data-highlighted], .aw-menu-flyout-item:hover, .aw-menu-flyout-item:focus-visible, .aw-menu-content .aw-menu-item[data-highlighted] { background-color:var(--ComboBoxItemBackgroundPointerOver); color:var(--ComboBoxItemForegroundPointerOver); }
+.aw-combobox-item:active, .aw-autocomplete-box-item:active, .aw-menu-flyout-item:active, .aw-menu-content .aw-menu-item:active { background-color:var(--ComboBoxItemBackgroundPressed); color:var(--ComboBoxItemForegroundPressed); }
+.aw-combobox-item[aria-selected="true"], .aw-autocomplete-box-item[aria-selected="true"] { background-color:var(--ComboBoxItemBackgroundSelected); color:var(--ComboBoxItemForegroundSelected); }
+.aw-combobox-item[aria-selected="true"]:hover, .aw-autocomplete-box-item[aria-selected="true"]:hover { background-color:var(--ComboBoxItemBackgroundSelectedPointerOver); }
+.aw-combobox-item[aria-selected="true"]::before, .aw-autocomplete-box-item[aria-selected="true"]::before {
+  content:""; position:absolute; left:1px; top:8px; width:3px; height:16px; border-radius:2px;
+  background-color:var(--ComboBoxItemPillFillBrush); transition:transform 167ms cubic-bezier(0,0,0,1);
+}
+.aw-combobox-item[aria-selected="true"]:active::before, .aw-autocomplete-box-item[aria-selected="true"]:active::before { transform:scaleY(.625); }
+.aw-combobox-item[aria-disabled="true"], .aw-autocomplete-box-item:disabled, .aw-menu-flyout-item:disabled, .aw-menu-content .aw-menu-item:disabled { background-color:var(--ComboBoxItemBackgroundDisabled); color:var(--ComboBoxItemForegroundDisabled); opacity:1; }
+
+/* WinUI uses AnimatedChevronDownSmallVisualSource, not the E70D fallback glyph.
+   The original path is centered in a 12 DIP slot, inset 14 DIP from the edge. */
+.fw-input-combo.aw-combobox { padding-inline-end:13px; }
+.fw-input-combo .aw-combobox-indicator,
+.fw-input-combo .aw-autocomplete-box-button::before {
+  display:block; box-sizing:border-box; flex-shrink:0; width:12px; height:12px; margin:0;
+  border:0; clip-path:none; transform:none; pointer-events:none;
+  background-color:var(--ComboBoxDropDownGlyphForeground);
+  mask-image:var(--fw-small-chevron-mask);
+  mask-size:12px 12px; mask-position:center; mask-repeat:no-repeat;
+}
+.fw-input-combo .aw-autocomplete-box-button::before {
+  content:""; background-color:var(--ComboBoxEditableDropDownGlyphForeground);
+}
+.fw-input-combo.aw-combobox:disabled .aw-combobox-indicator,
+.fw-input-combo .aw-autocomplete-box-button:disabled::before {
+  background-color:var(--ComboBoxDropDownGlyphForegroundDisabled);
+}
+
+/* Non-editable ComboBox opens an overlaid selector; editable mode and menus
+   keep their own layout. The native rows have a 33 DIP plate on a 37 DIP pitch. */
+/* Approximate the native in-app acrylic with the host backdrop, not a white
+   plate. Native noise and Desktop Acrylic composition are separate from tint. */
+.aw-combobox-popup {
+  position:relative; padding:5px; gap:4px;
+  background-color:rgba(252,252,252,.70); backdrop-filter:blur(30px) saturate(150%);
+}
+.theme-dark .aw-combobox-popup, [data-theme="dark"] .aw-combobox-popup {
+  /* Compensate for the native dark acrylic luminosity mix on the host. */
+  background-color:rgba(47,47,47,.96);
+}
+.theme-highcontrast .aw-combobox-popup, .theme-high-contrast .aw-combobox-popup, [data-theme="high-contrast"] .aw-combobox-popup {
+  background-color:Canvas; backdrop-filter:none;
+}
+@media (forced-colors: active) {
+  .aw-combobox-popup { background-color:Canvas; backdrop-filter:none; }
+}
+/* Align the native text baseline without moving the option plate or pill. */
+.aw-combobox-popup > .aw-combobox-item { min-height:33px; padding-top:5px; padding-bottom:7px; }
+.aw-combobox-popup > .aw-combobox-item[aria-selected="true"]::before {
+  left:auto; inset-inline-start:1px; top:50%; margin-top:-8px;
+}
+
+/* A held selected option keeps its accent marker, but uses the distinct
+   SelectedPressed fill/ink immediately (the native template switches both
+   at frame zero; only the pill scales). Editable and menu rows are separate. */
+.aw-combobox-popup > .aw-combobox-item[aria-selected="true"]:not([aria-disabled="true"]):active {
+  background-color:var(--ComboBoxItemBackgroundSelectedPressed);
+  color:var(--ComboBoxItemForegroundSelectedPressed);
+  transition:none;
+}
+
+
+/* WinUI's keyboard-only HighlightBackground and accent selection pill. An
+   ordinary mouse-selected value does not keep the keyboard focus rectangle. */
+.fw-input-combo.aw-combobox { position:relative; }
+.fw-input-combo.aw-combobox:focus-visible { outline:none; }
+.fw-input-combo.aw-combobox:focus-visible[data-state="closed"]::before {
+  content:""; position:absolute; inset:-4px; border-radius:7px;
+  border:2px solid var(--ComboBoxBackgroundBorderBrushFocused); pointer-events:none;
+  box-shadow:inset 0 0 0 2px var(--ComboBoxBackgroundFocused);
+}
+.fw-input-combo.aw-combobox:focus-visible[data-state="closed"]::after {
+  content:""; position:absolute; inset-inline-start:1px; top:50%; margin-top:-8px;
+  width:3px; height:16px; border-radius:2px; pointer-events:none;
+  background-color:var(--ComboBoxItemPillFillBrush);
+}
+
+/* Split reveal stays anchored at the trigger: it does not translate the list.
+   Editable ComboBox keeps the independent below/above popup motion. */
+/* Do not spend the animation's first frames positioning an off-screen popup. */
+.aw-combobox-popup[data-state="open"]:not([data-fw-combo-ready]) { visibility:hidden; animation:none; }
+.aw-combobox-popup[data-state="open"][data-fw-combo-ready] {
+  animation:fw-combo-reveal 225ms linear, fw-popup-tint-during-motion 225ms linear;
+}
+.aw-combobox-popup[data-state="closed"] {
+  animation:fw-combo-conceal 167ms cubic-bezier(0,0,0,1) forwards;
+}
+@keyframes fw-combo-reveal {
+  from { clip-path:inset(var(--fw-combo-open-clip-top, 0px) 0 var(--fw-combo-open-clip-bottom, 0px)); }
+  7.4% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.64) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.64)); }
+  14.8% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.48) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.48)); }
+  22.2% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.37) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.37)); }
+  29.6% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.285) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.285)); }
+  37% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.224) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.224)); }
+  44.4% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.172) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.172)); }
+  55.6% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.103) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.103)); }
+  63% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.069) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.069)); }
+  70.4% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.043) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.043)); }
+  81.5% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.017) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.017)); }
+  92.6% { clip-path:inset(calc(var(--fw-combo-long-clip-top, 0px) * 0.004) 0 calc(var(--fw-combo-long-clip-bottom, 0px) * 0.004)); }
+  to { clip-path:inset(0px 0px 0px 0px); }
+}
+/* Captures showed copying and blurring the moving backdrop could skip
+   the reveal's early frames. Use the same tint during motion, then sample
+   the live backdrop once the list is settled. */
+@keyframes fw-popup-tint-during-motion {
+  from, to { backdrop-filter:none; }
+}
+@keyframes fw-combo-conceal {
+  from { clip-path:inset(0px 0px 0px 0px); opacity:1; }
+  50% { opacity:1; }
+  to { clip-path:inset(var(--fw-combo-close-clip-top, 0px) 0 var(--fw-combo-close-clip-bottom, 0px)); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-combobox-popup[data-state], .aw-combobox-popup[data-state="open"][data-fw-combo-ready] { animation:none; }
+  .aw-combobox-popup[data-state="closed"] { opacity:0; }
+}
+
+/* Sample the two pointer marker segments of AnimatedChevronDownSmallVisualSource:
+   9 frames down, then 18 frames back (including the upward overshoot), at 60 Hz.
+   Do not replay this on keyboard focus or rotate the chevron when opened. */
+.fw-input-combo.aw-combobox[data-fw-chevron-phase="press"] .aw-combobox-indicator,
+.fw-input-dropdown[data-fw-chevron-phase="press"] [part="indicator"],
+.fw-input-split[data-fw-chevron-phase="press"] [part="toggle"] > [part="indicator"] {
+  animation:fw-combo-chevron-down 150ms linear forwards;
+}
+.fw-input-combo.aw-combobox[data-fw-chevron-phase="release"] .aw-combobox-indicator,
+.fw-input-dropdown[data-fw-chevron-phase="release"] [part="indicator"],
+.fw-input-split[data-fw-chevron-phase="release"] [part="toggle"] > [part="indicator"] {
+  animation:fw-combo-chevron-up 300ms linear;
+}
+@keyframes fw-combo-chevron-down {
+  0.0000% { transform:translateY(0.000000px); }
+  11.1111% { transform:translateY(0.256035px); }
+  22.2222% { transform:translateY(0.539825px); }
+  33.3333% { transform:translateY(0.819969px); }
+  44.4444% { transform:translateY(1.085056px); }
+  55.5556% { transform:translateY(1.327211px); }
+  66.6667% { transform:translateY(1.538716px); }
+  77.7778% { transform:translateY(1.710254px); }
+  88.8889% { transform:translateY(1.828972px); }
+  100.0000% { transform:translateY(1.875000px); }
+}
+@keyframes fw-combo-chevron-up {
+  0.0000% { transform:translateY(1.875000px); }
+  5.5556% { transform:translateY(1.750410px); }
+  11.1111% { transform:translateY(1.340614px); }
+  16.6667% { transform:translateY(0.616794px); }
+  22.2222% { transform:translateY(-0.276942px); }
+  27.7778% { transform:translateY(-0.750000px); }
+  33.3333% { transform:translateY(-0.736447px); }
+  38.8889% { transform:translateY(-0.671275px); }
+  44.4444% { transform:translateY(-0.488793px); }
+  50.0000% { transform:translateY(-0.314535px); }
+  55.5556% { transform:translateY(-0.212530px); }
+  61.1111% { transform:translateY(-0.146450px); }
+  66.6667% { transform:translateY(-0.100395px); }
+  72.2222% { transform:translateY(-0.067193px); }
+  77.7778% { transform:translateY(-0.043032px); }
+  83.3333% { transform:translateY(-0.025632px); }
+  88.8889% { transform:translateY(-0.013515px); }
+  94.4444% { transform:translateY(-0.005663px); }
+  100.0000% { transform:translateY(0.000000px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-input-combo.aw-combobox[data-fw-chevron-phase] .aw-combobox-indicator,
+  .fw-input-dropdown[data-fw-chevron-phase] [part="indicator"],
+  .fw-input-split[data-fw-chevron-phase] [part="toggle"] > [part="indicator"] { animation:none; }
+}
+
+/* Flat WinUI MenuFlyout entries (e.g. DropDownButton) are not ComboBox rows.
+   Keep their independent compact metrics; richer navigation menus style
+   their own surfaces using .fl-menu-item. */
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) {
+  min-width:98px; gap:4px;
+  background-color:rgba(252,252,252,.87); backdrop-filter:blur(30px) saturate(150%);
+  border-color:var(--MenuFlyoutPresenterBorderBrush, var(--SurfaceStrokeColorFlyoutBrush));
+}
+.theme-dark .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)),
+[data-theme="dark"] .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) {
+  background-color:rgba(47,47,47,.96);
+}
+.theme-highcontrast .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)),
+.theme-high-contrast .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)),
+[data-theme="high-contrast"] .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) {
+  background-color:Canvas; backdrop-filter:none;
+}
+@media (forced-colors: active) {
+  .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) {
+    background-color:Canvas; backdrop-filter:none;
+  }
+}
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) > .aw-menu-flyout-item {
+  box-sizing:border-box; min-height:28px; padding:3.5px 11px 4.5px; min-width:0;
+  background-color:var(--MenuFlyoutItemBackground);
+  color:var(--MenuFlyoutItemForeground);
+}
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) > .aw-menu-flyout-item:hover {
+  background-color:var(--MenuFlyoutItemBackgroundPointerOver); color:var(--MenuFlyoutItemForegroundPointerOver);
+}
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) > .aw-menu-flyout-item:active {
+  background-color:var(--MenuFlyoutItemBackgroundPressed); color:var(--MenuFlyoutItemForegroundPressed);
+}
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) > .aw-menu-flyout-item:focus-visible {
+  outline:2px solid var(--FocusStrokeColorOuterBrush);
+  outline-offset:-2px; box-shadow:inset 0 0 0 3px var(--FocusStrokeColorInnerBrush);
+}
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item)) > .aw-menu-flyout-item:disabled {
+  background-color:var(--MenuFlyoutItemBackgroundDisabled); color:var(--MenuFlyoutItemForegroundDisabled);
+}
+/* The native compact menu reveals down from its anchored edge, rather
+   than fading in the entire list and sliding every row together. */
+.aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item))[data-state="open"] {
+  animation:fw-flat-menu-reveal 225ms linear, fw-popup-tint-during-motion 225ms linear;
+}
+@keyframes fw-flat-menu-reveal {
+  from { clip-path:inset(0px 0px 50% 0px); transform:translateY(-3px); }
+  10% { clip-path:inset(0px 0px 28% 0px); transform:translateY(-3px); }
+  17% { clip-path:inset(0px 0px 22% 0px); transform:translateY(-3px); }
+  25% { clip-path:inset(0px 0px 17.5% 0px); transform:translateY(-3px); }
+  35% { clip-path:inset(0px 0px 12% 0px); transform:translateY(-3px); }
+  45% { clip-path:inset(0px 0px 8% 0px); transform:translateY(-3px); }
+  57% { clip-path:inset(0px 0px 4.5% 0px); transform:translateY(-3px); }
+  70% { clip-path:inset(0px 0px 2% 0px); transform:translateY(-2px); }
+  83% { clip-path:inset(0px 0px 1% 0px); transform:translateY(-1px); }
+  to { clip-path:inset(0px 0px 0% 0px); transform:translateY(0px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item))[data-state] { animation:none; }
+  .aw-menu-flyout-content:has(> .aw-menu-flyout-item):not(:has(.fl-menu-item))[data-state="closed"] { opacity:0; }
+}
+
+/* Editable ComboBox is a separate, edge-anchored WinUI picker. Ordinary
+   AutoSuggestBox continues to use its own prefix matching and compact rows. */
+.aw-autocomplete-box-popup[data-fw-editable-combo] {
+    position:relative; padding:5px 4px; gap:4px;
+    background-color:rgba(252,252,252,.70); backdrop-filter:blur(30px) saturate(150%);
+}
+.aw-autocomplete-box-popup[data-fw-editable-combo] > .aw-autocomplete-box-item {
+    min-height:33px; padding:5px 12px 7px;
+}
+.theme-dark .aw-autocomplete-box-popup[data-fw-editable-combo],
+[data-theme="dark"] .aw-autocomplete-box-popup[data-fw-editable-combo] { background-color:rgba(47,47,47,.96); }
+.theme-highcontrast .aw-autocomplete-box-popup[data-fw-editable-combo],
+.theme-high-contrast .aw-autocomplete-box-popup[data-fw-editable-combo],
+[data-theme="high-contrast"] .aw-autocomplete-box-popup[data-fw-editable-combo] {
+    background-color:Canvas; backdrop-filter:none;
+}
+@media (forced-colors: active) {
+    .aw-autocomplete-box-popup[data-fw-editable-combo] { background-color:Canvas; backdrop-filter:none; }
+}
+.fw-input-combo.aw-autocomplete-box .aw-autocomplete-box-button {
+    width:38px; flex:0 0 auto;
+}
+.fw-input-combo.aw-autocomplete-box [part="input"]:focus-visible { outline:none; }
+.fw-input-combo.aw-autocomplete-box [part="input"]::selection {
+    background-color:var(--TextControlSelectionHighlightColor,#0078D4); color:white;
+}
+[data-theme="high-contrast"] .fw-input-combo.aw-autocomplete-box [part="input"]::selection,
+.theme-highcontrast .fw-input-combo.aw-autocomplete-box [part="input"]::selection,
+.theme-high-contrast .fw-input-combo.aw-autocomplete-box [part="input"]::selection {
+    background-color:Highlight; color:HighlightText;
+}
+@media (forced-colors: active) {
+    .fw-input-combo.aw-autocomplete-box [part="input"]::selection { background-color:Highlight; color:HighlightText; }
+}
+
+/* At the field's upper edge, the native popup pins the bottom and reveals
+   the rows toward the top. An all-at-once fade both reverses the flow and
+   leaves distant rows readable before the rows nearest the input. */
+.aw-autocomplete-box-popup[data-fw-editable-combo-side="above"][data-state="open"] {
+    animation:fw-editable-combo-reveal-above 167ms linear, fw-popup-tint-during-motion 167ms linear;
+}
+@keyframes fw-editable-combo-reveal-above {
+    from { clip-path:inset(35.5% 0 0 0); }
+    9% { clip-path:inset(29% 0 0 0); }
+    18% { clip-path:inset(25.5% 0 0 0); }
+    27% { clip-path:inset(19.1% 0 0 0); }
+    36% { clip-path:inset(14.4% 0 0 0); }
+    45% { clip-path:inset(10.6% 0 0 0); }
+    54% { clip-path:inset(7.7% 0 0 0); }
+    63% { clip-path:inset(5.2% 0 0 0); }
+    72% { clip-path:inset(3.3% 0 0 0); }
+    81% { clip-path:inset(1.7% 0 0 0); }
+    90% { clip-path:inset(.4% 0 0 0); }
+    to { clip-path:inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aw-autocomplete-box-popup[data-fw-editable-combo][data-state],
+    .aw-autocomplete-box-popup[data-fw-editable-combo-side="above"][data-state="open"] { animation:none; }
+    .aw-autocomplete-box-popup[data-fw-editable-combo][data-state="closed"] { opacity:0; }
+}

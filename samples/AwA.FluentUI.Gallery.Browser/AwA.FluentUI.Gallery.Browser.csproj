@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <RootNamespace>AwA.FluentUI.Gallery</RootNamespace>
+    <AssemblyName>AwA.FluentUI.Gallery.Browser</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+    <PackageReference Include="AwAUI.Browser" Version="$(AwAUIVersion)" />
+    <!-- GPU present path: 2D canvas software rasterisation cannot keep a full-page scroll smooth. -->
+    <PackageReference Include="AwAUI.Rhi.WebGL" Version="$(AwAUIVersion)" />
+  </ItemGroup>
+</Project>

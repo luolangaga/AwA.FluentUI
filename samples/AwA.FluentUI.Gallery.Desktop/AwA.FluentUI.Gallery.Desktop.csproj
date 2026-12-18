@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AwA.FluentUI.Gallery</RootNamespace>
+    <AssemblyName>AwA.FluentUI.Gallery.Desktop</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- A desktop shell does not need a server GC heap or a reserved one: keep the managed footprint small. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <DefineConstants Condition="'$(UseLocalAwAUI)' == 'true'">$(DefineConstants);AWAUI_LOCAL_SNAP_LAYOUTS</DefineConstants>
+    <GCConserveMemory>9</GCConserveMemory>
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalAwAUI)' != 'true'">
+    <PackageReference Include="AwAUI.Desktop" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Desktop.Windows" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Media.Desktop" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Media.Win32" Version="$(AwAUIVersion)" />
+  </ItemGroup>
+  <!-- 用 .refs/AwAUI 源码跑 Gallery 时，窗口后端也必须来自同一份源码，否则运行时仍加载 NuGet 的 AwAUI.UI。 -->
+  <ItemGroup Condition="'$(UseLocalAwAUI)' == 'true'">
+    <ProjectReference Include="../../.refs/AwAUI/src/AwAUI.Desktop.Windows/AwAUI.Desktop.Windows.csproj" />
+    <ProjectReference Include="../../.refs/AwAUI/src/Media/AwAUI.Media.Desktop/AwAUI.Media.Desktop.csproj" />
+    <ProjectReference Include="../../.refs/AwAUI/src/Media/AwAUI.Media.Win32/AwAUI.Media.Win32.csproj" />
+  </ItemGroup>
+  <!-- ProjectReference 不会自动导入 NuGet buildTransitive；本地源码构建时显式注入平台启动钩子。 -->
+  <Import Project="../../.refs/AwAUI/src/AwAUI.Desktop.Windows/buildTransitive/AwAUI.Desktop.Windows.targets" Condition="'$(UseLocalAwAUI)' == 'true' and $([MSBuild]::IsOSPlatform('Windows'))" />
+</Project>

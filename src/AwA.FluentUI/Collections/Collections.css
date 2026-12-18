@@ -1,0 +1,405 @@
+/* WinUI item chrome. The surrounding application supplies Fluent theme tokens. */
+.fl-list, .fl-tree { background:transparent; color:var(--aw-text); border:0; padding:2px; }
+.fl-list.fl-listbox { background:var(--aw-surface); border:1px solid var(--aw-border); border-radius:4px; }
+.fl-list .aw-listbox-item, .fl-tree [part="row"], .fl-item {
+    display:flex; flex-direction:row; align-items:center; position:relative; gap:10px;
+    min-height:40px; padding:8px 12px; box-sizing:border-box; color:var(--aw-text);
+    border-radius:4px; transition:background-color 83ms ease-out, color 83ms ease-out;
+}
+.fl-list .aw-listbox-item:hover, .fl-tree [part="row"]:hover, .fl-item:hover { background:var(--aw-control-hover); }
+.fl-list .aw-listbox-item[aria-selected="true"], .fl-tree [part="row"][data-selected="true"], .fl-item[aria-selected="true"] {
+    background:var(--aw-control-pressed); color:var(--aw-text);
+}
+.fl-list .aw-listbox-item::before, .fl-tree [part="row"]::before, .fl-item::before {
+    content:""; position:absolute; left:0; top:50%; margin-top:-8px; width:3px; height:16px;
+    border-radius:2px; background:var(--aw-accent); transform:scaleY(0); transition:transform 167ms cubic-bezier(0,0,0,1);
+}
+.fl-list .aw-listbox-item[aria-selected="true"]::before, .fl-tree [part="row"][data-selected="true"]::before, .fl-item[aria-selected="true"]::before { transform:scaleY(1); }
+.fl-list .aw-listbox-item[aria-selected="true"]:active::before, .fl-item[aria-selected="true"]:active::before { transform:scaleY(.625); }
+.fl-item[aria-disabled="true"], .fl-list .aw-listbox-item[aria-disabled="true"] { color:var(--aw-disabled-text); }
+/* Native ListViewItemPresenter state brushes are distinct from the generic listbox.
+   The selected rectangle is inset 4 DIP; the row itself occupies the full viewport. */
+.fl-list.fl-list-view { padding:0; }
+.fl-list.fl-list-view .aw-listbox-item {
+    min-width:88px; padding:0 12px; line-height:20px;
+    border:solid transparent; border-width:0 4px; background-clip:padding-box;
+    background-color:var(--ListViewItemBackground,transparent); color:var(--ListViewItemForeground,var(--aw-text));
+    border-radius:var(--ListViewItemCornerRadius,var(--ControlCornerRadius,4px));
+    transition:none;
+}
+.fl-list.fl-list-view .aw-listbox-item:hover {
+    background-color:var(--ListViewItemBackgroundPointerOver,var(--SubtleFillColorSecondaryBrush));
+    color:var(--ListViewItemForegroundPointerOver,var(--aw-text));
+}
+.fl-list.fl-list-view .aw-listbox-item:active {
+    background-color:var(--ListViewItemBackgroundPressed,var(--SubtleFillColorTertiaryBrush));
+    color:var(--ListViewItemForegroundPressed,var(--aw-text));
+}
+.fl-list.fl-list-view .aw-listbox-item[aria-selected="true"] {
+    background-color:var(--ListViewItemBackgroundSelected,var(--SubtleFillColorSecondaryBrush));
+    color:var(--ListViewItemForegroundSelected,var(--aw-text));
+}
+.fl-list.fl-list-view .aw-listbox-item[aria-selected="true"]:hover {
+    background-color:var(--ListViewItemBackgroundSelectedPointerOver,var(--SubtleFillColorTertiaryBrush));
+    color:var(--ListViewItemForegroundSelectedPointerOver,var(--aw-text));
+}
+.fl-list.fl-list-view .aw-listbox-item[aria-selected="true"]:active {
+    background-color:var(--ListViewItemBackgroundSelectedPressed,var(--SubtleFillColorSecondaryBrush));
+    color:var(--ListViewItemForegroundSelectedPressed,var(--aw-text));
+}
+/* Selection is not keyboard focus. Only actual keyboard focus gets two strokes. */
+.fl-list.fl-list-view .aw-listbox-item[aria-selected="true"] { border-color:transparent; }
+.fl-list.fl-list-view .aw-listbox-item:focus-visible {
+    outline:2px solid var(--ListViewItemFocusVisualPrimaryBrush,var(--aw-text)); outline-offset:0;
+    box-shadow:inset 0 0 0 1px var(--ListViewItemFocusVisualSecondaryBrush,var(--aw-surface));
+}
+.fl-list.fl-list-view .aw-listbox-item::before {
+    left:0; width:3px; height:16px; border-radius:1.5px; pointer-events:none;
+    background:var(--ListViewItemSelectionIndicatorBrush,var(--aw-accent));
+    opacity:0; transform:scaleY(1);
+    transition:opacity 0ms linear 70ms;
+}
+.fl-list.fl-list-view .aw-listbox-item[aria-selected="true"]::before {
+    opacity:1; transition:none;
+    animation:fl-list-view-indicator-in 167ms cubic-bezier(0,0,0,1);
+}
+.fl-list.fl-list-view .aw-listbox-item[aria-selected="true"]:active::before {
+    background:var(--ListViewItemSelectionIndicatorPressedBrush,var(--aw-accent));
+    transform:scaleY(.625);
+}
+.fl-list.fl-list-view:dir(rtl) .aw-listbox-item::before,
+[dir="rtl"] .fl-list.fl-list-view .aw-listbox-item::before { left:auto; right:0; }
+@keyframes fl-list-view-indicator-in {
+    from { opacity:0; transform:scaleY(.25); }
+    to { opacity:1; transform:scaleY(1); }
+}
+@media (prefers-reduced-motion:reduce) {
+    .fl-list.fl-list-view .aw-listbox-item::before { animation:none !important; transition:none !important; }
+}
+/* Multiple mode uses the list item's selection model and a decorative inline
+   check plate. There is no second interactive checkbox or keyboard tab stop. */
+.fl-list.fl-list-view-inline-checks .aw-listbox-item {
+    padding-inline:46px 12px; border-width:2px 4px;
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item::before,
+.fl-list.fl-list-view-inline-checks .aw-listbox-item::after {
+    content:""; position:absolute; pointer-events:none; box-sizing:border-box;
+    left:10px; top:50%; margin-top:-10px; width:20px; height:20px;
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item::before,
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"]::before,
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"]:active::before {
+    opacity:1; transform:none; animation:none; transition:none; border-radius:3.5px;
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item::before {
+    background:var(--ListViewItemCheckBoxBrush,var(--ControlAltFillColorSecondaryBrush));
+    border:1px solid var(--ListViewItemCheckBoxBorderBrush,var(--ControlStrongStrokeColorDefaultBrush));
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item:hover::before {
+    background:var(--ListViewItemCheckBoxPointerOverBrush,var(--ControlAltFillColorSecondaryBrush));
+    border-color:var(--ListViewItemCheckBoxPointerOverBorderBrush,var(--ControlStrongStrokeColorDefaultBrush));
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item:active::before {
+    background:var(--ListViewItemCheckBoxPressedBrush,var(--ControlAltFillColorSecondaryBrush));
+    border-color:var(--ListViewItemCheckBoxPressedBorderBrush,var(--ControlStrongStrokeColorDefaultBrush));
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"]::before {
+    background:var(--ListViewItemCheckBoxSelectedBrush,var(--aw-accent)); border-color:transparent;
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"]:hover::before {
+    background:var(--ListViewItemCheckBoxSelectedPointerOverBrush,var(--aw-accent));
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"]:active::before {
+    background:var(--ListViewItemCheckBoxSelectedPressedBrush,var(--aw-accent));
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-disabled="true"]::before {
+    background:var(--ListViewItemCheckBoxDisabledBrush,var(--ControlAltFillColorSecondaryBrush));
+    border-color:var(--ListViewItemCheckBoxDisabledBorderBrush,var(--ControlStrongStrokeColorDisabledBrush));
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"][aria-disabled="true"]::before {
+    background:var(--ListViewItemCheckBoxSelectedDisabledBrush,var(--AccentFillColorDisabledBrush)); border-color:transparent;
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item::after {
+    opacity:0;
+    background:var(--ListViewItemCheckBrush,var(--TextOnAccentFillColorPrimaryBrush));
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 10.5L8 14 15.75 6.25' fill='none' stroke='black' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-size:20px 20px; mask-repeat:no-repeat;
+}
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"]::after { opacity:1; }
+.fl-list.fl-list-view-inline-checks .aw-listbox-item[aria-selected="true"][aria-disabled="true"]::after {
+    background:var(--ListViewItemCheckDisabledBrush,var(--TextOnAccentFillColorDisabledBrush));
+}
+.fl-list.fl-list-view-inline-checks:dir(rtl) .aw-listbox-item::before,
+.fl-list.fl-list-view-inline-checks:dir(rtl) .aw-listbox-item::after,
+[dir="rtl"] .fl-list.fl-list-view-inline-checks .aw-listbox-item::before,
+[dir="rtl"] .fl-list.fl-list-view-inline-checks .aw-listbox-item::after { left:auto; right:10px; }
+.fl-list-face { width:100%; min-height:20px; }
+.fl-item-check { display:flex; justify-content:center; align-items:center; width:18px; height:18px; border:1px solid var(--aw-input-edge); border-radius:4px; }
+.fl-item[aria-selected="true"] .fl-item-check { color:var(--aw-accent-text); background:var(--aw-accent); border-color:var(--aw-accent); }
+.fl-grid-view .aw-listbox-item { padding:4px; justify-content:center; border:2px solid transparent; border-radius:6px; }
+.fl-grid-view .aw-listbox-item[aria-selected="true"] { border-color:var(--aw-accent); }
+.fl-grid-view .aw-listbox-item[aria-selected="true"]::before { background:transparent; }
+/* Native TreeView uses a 28 DIP row, a 4 DIP inter-row gap, and a 40 DIP
+   expander zone. Keep the small vector legible at fractional display scales. */
+.fl-tree.aw-tree-view { display:flex; flex-direction:column; padding:0 4px; }
+.fl-tree.aw-tree-view [part="item"], .fl-tree.aw-tree-view [part="group"] { display:flex; flex-direction:column; }
+.fl-tree.aw-tree-view [part="group"] { padding-inline-start:16px; animation:none; }
+.fl-tree.aw-tree-view [part="row"] {
+    min-height:28px; margin:2px 0; padding:0; padding-inline-end:8px;
+    padding-inline-start:var(--fw-tree-indent,0px); gap:0;
+    border:0; border-radius:var(--ControlCornerRadius,4px); line-height:20px; font-size:14px;
+    color:var(--TreeViewItemForeground,var(--aw-text));
+    background:var(--TreeViewItemBackground,transparent);
+    transition:none;
+}
+.fl-tree.aw-tree-view [part="row"]:hover {
+    color:var(--TreeViewItemForegroundPointerOver,var(--aw-text));
+    background:var(--TreeViewItemBackgroundPointerOver,var(--SubtleFillColorSecondaryBrush));
+}
+.fl-tree.aw-tree-view [part="row"]:active {
+    color:var(--TreeViewItemForegroundPressed,var(--aw-text));
+    background:var(--TreeViewItemBackgroundPressed,var(--SubtleFillColorTertiaryBrush));
+}
+.fl-tree.aw-tree-view [part="row"][data-selected="true"] {
+    color:var(--TreeViewItemForegroundSelected,var(--aw-text));
+    background:var(--TreeViewItemBackgroundSelected,var(--SubtleFillColorSecondaryBrush));
+}
+.fl-tree.aw-tree-view [part="row"][data-selected="true"]:hover {
+    background:var(--TreeViewItemBackgroundSelectedPointerOver,var(--SubtleFillColorTertiaryBrush));
+}
+.fl-tree.aw-tree-view [part="row"][data-selected="true"]:active {
+    background:var(--TreeViewItemBackgroundSelectedPressed,var(--SubtleFillColorSecondaryBrush));
+}
+.fl-tree.aw-tree-view [part="row"][data-disabled="true"] {
+    color:var(--TreeViewItemForegroundDisabled,var(--TextFillColorDisabledBrush));
+    background:var(--TreeViewItemBackgroundDisabled,transparent);
+}
+.fl-tree.aw-tree-view [part="row"][data-selected="true"][data-disabled="true"] {
+    background:var(--TreeViewItemBackgroundSelectedDisabled,var(--SubtleFillColorSecondaryBrush));
+}
+.fl-tree.aw-tree-view [part="row"]::before { left:0; border-radius:1.5px; pointer-events:none; }
+.fl-tree.aw-tree-view:dir(rtl) [part="row"]::before,
+[dir="rtl"] .fl-tree.aw-tree-view [part="row"]::before { left:auto; right:0; }
+.fl-tree.aw-tree-view [part="item"]:focus-visible { outline:none; }
+.fl-tree.aw-tree-view [part="item"]:focus-visible > [part="row"] {
+    outline:2px solid var(--TreeViewItemFocusVisualPrimaryBrush,var(--FocusStrokeColorOuterBrush,var(--aw-text)));
+    outline-offset:-2px;
+    box-shadow:inset 0 0 0 1px var(--TreeViewItemFocusVisualSecondaryBrush,var(--FocusStrokeColorInnerBrush,var(--aw-surface)));
+}
+.fl-tree.aw-tree-view [part="indicator"] { width:40px; flex:none; }
+.fl-tree.aw-tree-view [part="indicator"][data-state]::before {
+    width:6px; height:4px; clip-path:none; transition:none;
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.3.65 3 3.35 5.7.65' fill='none' stroke='black' stroke-width='.48' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-size:6px 4px; mask-repeat:no-repeat;
+}
+.fl-tree.aw-tree-view:dir(rtl) [part="indicator"][data-state="closed"]::before,
+[dir="rtl"] .fl-tree.aw-tree-view [part="indicator"][data-state="closed"]::before { rotate:90deg; }
+/* In multiple mode, selection is conveyed by a three-state inline check
+   plate. It is owned by the row, not a nested keyboard focus/selection target. */
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"] {
+    padding-inline-start:calc(28px + var(--fw-tree-indent,0px));
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="on"] {
+    color:var(--TreeViewItemForegroundSelected,var(--aw-text));
+    background:var(--TreeViewItemBackgroundSelected,var(--SubtleFillColorSecondaryBrush));
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="on"]:hover {
+    background:var(--TreeViewItemBackgroundSelectedPointerOver,var(--SubtleFillColorTertiaryBrush));
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check]::before,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check]::after {
+    content:""; position:absolute; pointer-events:none; box-sizing:border-box;
+    left:calc(10px + var(--fw-tree-indent,0px)); top:50%; margin-top:-10px;
+    width:20px; height:20px; transform:none; animation:none; transition:none;
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check]::before {
+    border:1px solid var(--CheckBoxCheckBackgroundStrokeUnchecked,var(--ControlStrongStrokeColorDefaultBrush));
+    background:var(--CheckBoxCheckBackgroundFillUnchecked,var(--ControlAltFillColorSecondaryBrush));
+    border-radius:4.5px;
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="on"]::before,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="mixed"]::before {
+    border-color:transparent;
+    background:var(--CheckBoxCheckBackgroundFillChecked,var(--AccentFillColorDefaultBrush,var(--aw-accent)));
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="on"]:hover::before,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="mixed"]:hover::before {
+    background:var(--CheckBoxCheckBackgroundFillCheckedPointerOver,var(--AccentFillColorSecondaryBrush,var(--aw-accent)));
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="on"]::after,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="mixed"]::after,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check-motion^="erase"]::after {
+    background:var(--CheckBoxCheckGlyphForegroundChecked,var(--TextOnAccentFillColorPrimaryBrush));
+    mask-size:20px 20px; mask-repeat:no-repeat;
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="on"]::after,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check-motion="erase-mark"]::after {
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5L8.5 13.5 15.25 6.75' fill='none' stroke='black' stroke-width='1.12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check="mixed"]::after,
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check-motion="erase-dash"]::after {
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6.5 10h7' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* The plate changes immediately. The native checked glyph draws across the
+   plate for roughly 300 ms; mixed is immediate and clearing fades the glyph. */
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check-motion="draw"]::after {
+    animation:fl-tree-check-draw 300ms linear;
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check-motion^="erase"]::after {
+    opacity:0; animation:fl-tree-check-erase 120ms linear;
+}
+@keyframes fl-tree-check-draw {
+    0% { clip-path:inset(0 77% 0 0); }
+    25% { clip-path:inset(0 69% 0 0); }
+    50% { clip-path:inset(0 49% 0 0); }
+    75% { clip-path:inset(0 33% 0 0); }
+    100% { clip-path:inset(0 20% 0 0); }
+}
+@keyframes fl-tree-check-erase {
+    from { opacity:1; }
+    to { opacity:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check-motion]::after { animation:none !important; }
+}
+.fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-disabled="true"][data-tree-check]::before {
+    background:var(--CheckBoxCheckBackgroundFillUncheckedDisabled,var(--ControlAltFillColorDisabledBrush));
+    border-color:var(--CheckBoxCheckBackgroundStrokeUncheckedDisabled,var(--ControlStrongStrokeColorDisabledBrush));
+}
+.fl-tree.aw-tree-view.fl-tree-multiple:dir(rtl) [part="row"][data-tree-check]::before,
+.fl-tree.aw-tree-view.fl-tree-multiple:dir(rtl) [part="row"][data-tree-check]::after,
+[dir="rtl"] .fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check]::before,
+[dir="rtl"] .fl-tree.aw-tree-view.fl-tree-multiple [part="row"][data-tree-check]::after {
+    left:auto; right:calc(10px + var(--fw-tree-indent,0px));
+}
+.fl-repeater-host { min-height:0; display:flex; flex-direction:column; }
+.fl-repeater-host > .aw-items-repeater { flex:1; min-height:0; }
+.fl-table { border:1px solid var(--aw-border); border-radius:6px; background:var(--aw-surface); }
+.fl-flip [part="track"] { transition:transform 333ms cubic-bezier(.1,.9,.2,1); }
+.fl-flip > .aw-carousel-nav {
+    box-sizing:border-box; width:16px; min-width:0; height:38px; min-height:0;
+    margin-top:-19px; padding:0; border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    border:var(--FlipViewButtonBorderThemeThickness,0px) solid var(--FlipViewNextPreviousButtonBorderBrush);
+    background:var(--FlipViewNextPreviousButtonBackground,var(--aw-surface));
+    color:var(--FlipViewNextPreviousArrowForeground,var(--aw-text));
+    opacity:0; transition:opacity 167ms ease-out;
+}
+.fl-flip > [part="previous"] { inset-inline-start:1px; }
+.fl-flip > [part="next"] { inset-inline-end:1px; }
+.fl-flip > .aw-carousel-nav::before {
+    display:block; font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";
+    font-size:var(--FlipViewButtonFontSize,8px); line-height:1; font-weight:normal;
+}
+.fl-flip > [part="previous"]::before { content:"\EDDA"; }
+.fl-flip > [part="next"]::before { content:"\EDD9"; }
+.fl-flip > .aw-carousel-nav:dir(rtl)::before { transform:scaleX(-1); }
+.fl-flip > .aw-carousel-nav:hover {
+    background:var(--FlipViewNextPreviousButtonBackgroundPointerOver,var(--aw-surface));
+    border-color:var(--FlipViewNextPreviousButtonBorderBrushPointerOver);
+    color:var(--FlipViewNextPreviousArrowForegroundPointerOver,var(--aw-text));
+}
+.fl-flip > .aw-carousel-nav:active {
+    background:var(--FlipViewNextPreviousButtonBackgroundPressed,var(--aw-surface));
+    border-color:var(--FlipViewNextPreviousButtonBorderBrushPressed);
+    color:var(--FlipViewNextPreviousArrowForegroundPressed,var(--aw-text));
+}
+@media (prefers-reduced-motion: reduce) {
+    .fl-flip > .aw-carousel-nav { transition:none; }
+}
+.fl-flip:hover .aw-carousel-nav, .fl-flip:focus-within .aw-carousel-nav { opacity:1; }
+.fl-flip .aw-carousel-nav:disabled { opacity:0; }
+/* Vertical FlipView is a separate retained layout; horizontal keeps native Carousel. */
+.fl-flip.fl-flip-vertical { position:relative; display:flex; flex-direction:column; height:270px; min-width:0; }
+.fl-flip-vertical-viewport { flex:1 1 0; min-height:0; overflow:clip; }
+.fl-flip-vertical-track { height:100%; display:flex; flex-direction:column; }
+.fl-flip-vertical-slide { flex:0 0 100%; min-height:0; width:100%; overflow:clip; }
+.fl-flip.fl-flip-vertical > .aw-carousel-nav {
+    position:absolute; width:38px; height:16px; left:calc(50% - 19px); right:auto;
+    margin:0; font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";
+    font-size:var(--FlipViewButtonFontSize,8px); line-height:1; font-weight:normal;
+}
+.fl-flip.fl-flip-vertical > [part="previous"] { top:1px; bottom:auto; }
+.fl-flip.fl-flip-vertical > [part="next"] { bottom:1px; top:auto; }
+.fl-flip.fl-flip-vertical > .aw-carousel-nav::before { content:none; }
+.fl-flip-vertical-indicators { display:flex; justify-content:center; align-items:center; gap:8px; padding:8px 0; }
+.fl-flip-vertical-dot { width:8px; height:8px; min-width:0; min-height:0; padding:0; border-radius:8px; }
+.fl-flip-vertical-dot[aria-pressed="true"] { width:20px; background:var(--aw-accent); }
+
+.fl-pager, .fl-pips { display:flex; flex-direction:row; align-items:center; gap:4px; color:var(--aw-text); }
+.fl-pips { gap:0; }
+.fl-pips.fl-vertical { flex-direction:column; }
+.fl-page-button, .fl-pip, .fl-semantic-switch, .fl-scroll-label, .fl-refresh-visual, .fl-swipe-action {
+    display:flex; flex-direction:row; align-items:center; justify-content:center; position:relative; border:0;
+    color:var(--aw-text); background:transparent; border-radius:4px; font-size:14px; padding:0;
+    transition:background-color 83ms ease-out, opacity 167ms ease-out;
+}
+.fl-page-button, .fl-ellipsis { min-width:32px; height:32px; padding:0 6px; }
+.fl-ellipsis { display:flex; align-items:center; justify-content:center; color:var(--aw-text-muted); }
+.fl-page-button:hover, .fl-semantic-switch:hover, .fl-scroll-label:hover { background:var(--aw-control-hover); }
+.fl-page-button:active, .fl-page-button[aria-current="page"] { background:var(--aw-control-pressed); }
+.fl-page-button:disabled { color:var(--aw-disabled-text); }
+.fl-page-line { position:absolute; height:3px; width:16px; background:var(--aw-accent); border-radius:2px; bottom:0; transform:scaleX(0); transition:transform 167ms cubic-bezier(0,0,0,1); }
+.fl-page-button[aria-current="page"] .fl-page-line { transform:scaleX(1); }
+/* Horizontal and vertical hit targets follow the native WinUI layout; sizing of
+   the symbol itself is independent of the interactive rectangle. */
+.fl-pips .fl-page-button { flex:none; width:24px; min-width:24px; height:24px; padding:0; background:transparent; color:var(--PipsPagerNavigationButtonForeground); }
+.fl-pips .fl-page-button:hover { background:transparent; color:var(--PipsPagerNavigationButtonForegroundPointerOver); }
+.fl-pips .fl-page-button:active { color:var(--PipsPagerNavigationButtonForegroundPressed); }
+.fl-pips .fl-page-button:disabled { color:var(--PipsPagerNavigationButtonForegroundDisabled); }
+.fl-pip-chevron, .fl-pip-dot { font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-weight:normal; display:block; }
+.fl-pip-chevron { font-size:8px; line-height:8px; rotate:-90deg; }
+.fl-pips.fl-vertical .fl-pip-chevron { rotate:0deg; }
+.fl-pips .fl-page-button:active .fl-pip-chevron { scale:0.875; }
+.fl-pip { flex:none; width:12px; min-width:12px; height:24px; }
+.fl-pips.fl-vertical .fl-pip { width:24px; min-width:24px; height:12px; }
+.fl-pip-dot { font-size:4px; line-height:6px; color:var(--PipsPagerSelectionIndicatorForeground); }
+.fl-pip[aria-current="page"] .fl-pip-dot { font-size:6px; color:var(--PipsPagerSelectionIndicatorForegroundSelected); }
+.fl-pip:hover .fl-pip-dot { font-size:6px; color:var(--PipsPagerSelectionIndicatorForegroundPointerOver); }
+.fl-pip:active .fl-pip-dot { font-size:4px; color:var(--PipsPagerSelectionIndicatorForegroundPressed); }
+.fl-pip:disabled .fl-pip-dot { color:var(--PipsPagerSelectionIndicatorForegroundDisabled); }
+
+.fl-page-hover { opacity:0; }
+.fl-pips:hover .fl-page-hover, .fl-pips:focus-within .fl-page-hover, .fl-pager:hover .fl-page-hover, .fl-pager:focus-within .fl-page-hover { opacity:1; }
+.fl-scroll, .fl-parallax, .fl-semantic, .fl-refresh, .fl-swipe { position:relative; min-width:0; min-height:0; }
+.fl-parallax, .fl-semantic, .fl-refresh, .fl-swipe { overflow:hidden; }
+.fl-scrollbar { display:flex; align-items:stretch; position:relative; }
+.fl-scrollbar.fl-vertical { flex-direction:row-reverse; width:14px; height:160px; }
+.fl-scrollbar.fl-horizontal { flex-direction:column-reverse; width:220px; height:14px; }
+.fl-scroll-track { position:relative; flex:0 0 14px; border-radius:7px; transition:background 167ms ease-out; }
+.fl-scrollbar:hover .fl-scroll-track { background:var(--aw-control-hover); }
+.fl-scroll-thumb { position:absolute; background:var(--aw-text-muted); border-radius:4px; transition:transform 167ms ease-out; }
+.fl-vertical .fl-scroll-thumb { width:6px; left:4px; transform:scaleX(.4); }
+.fl-horizontal .fl-scroll-thumb { height:6px; top:4px; transform:scaleY(.4); }
+.fl-scrollbar:hover .fl-scroll-thumb, .fl-scrollbar:focus-visible .fl-scroll-thumb { transform:scale(1); }
+.fl-scroll-labels { position:relative; flex:1; }
+.fl-scroll-label { position:absolute; color:var(--aw-text-muted); padding:1px 6px; font-size:12px; }
+.fl-vertical .fl-scroll-label { right:2px; }
+.fl-scroll-label.fl-current { color:var(--aw-accent); font-weight:600; }
+.fl-semantic-switch { position:absolute; bottom:4px; right:4px; width:28px; height:28px; font-size:18px; background:var(--aw-surface); border:1px solid var(--aw-border); }
+.fl-zoom-in > [data-entering] { animation:fl-semantic-in 250ms cubic-bezier(.1,.9,.2,1); }
+.fl-zoom-out > [data-entering] { animation:fl-semantic-out 250ms cubic-bezier(.1,.9,.2,1); }
+.fl-semantic-no-motion .fl-zoom-in > [data-entering], .fl-semantic-no-motion .fl-zoom-out > [data-entering] { animation:none; }
+@keyframes fl-semantic-in { from { opacity:0; transform:scale(.8); } to { opacity:1; transform:scale(1); } }
+@keyframes fl-semantic-out { from { opacity:0; transform:scale(1.2); } to { opacity:1; transform:scale(1); } }
+.fl-refresh-face, .fl-swipe-face { position:relative; transition:transform 250ms cubic-bezier(.1,.9,.2,1); }
+.fl-refresh-slot { position:absolute; display:flex; align-items:center; justify-content:center; }
+.fl-refresh-visual { width:40px; height:40px; border-radius:50%; background:var(--aw-surface); color:var(--aw-accent); font-size:22px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+.fl-swipe-tray { position:absolute; inset:0; display:flex; align-items:stretch; }
+.fl-swipe-face { background:var(--SolidBackgroundFillColorBaseBrush,var(--aw-surface)); }
+.fl-swipe-action { border-radius:0; }
+.fl-swipe-action-content,.fl-swipe-icon { display:flex; align-items:center; justify-content:center; }
+.fl-swipe-action-content { flex-direction:column; gap:4px; }
+.fl-swipe-icon { flex:0 0 auto; pointer-events:none; }
+.fl-swipe-action:active { opacity:.8; }
+.fl-swipe-action-reveal { transition:none; background-color:var(--fl-swipe-reveal-bg,var(--SwipeItemBackground,var(--aw-surface))); }
+.fl-swipe-action-reveal { box-sizing:border-box; padding:4px 4px 2px; }
+.fl-swipe-action-reveal .fl-swipe-action-content { gap:2px; min-width:0; max-width:100%; }
+.fl-swipe-reveal-glyph { width:16px; height:16px; }
+.fl-swipe-reveal-label { min-width:0; max-width:100%; font-size:12px; text-align:center; white-space:normal; }
+.fl-swipe-action-reveal:active { opacity:1; background-color:var(--SwipeItemBackgroundPressed,var(--aw-surface)); }
+.fl-semantic-switch:focus-visible, .fl-page-button:focus-visible, .fl-item:focus-visible, .fl-pip:focus-visible, .fl-scrollbar:focus-visible, .fl-refresh-visual:focus-visible, .fl-swipe-action:focus-visible { outline:2px solid var(--aw-focus); outline-offset:-2px; }
+@media (prefers-reduced-motion: reduce) {
+    .fl-refresh-face, .fl-swipe-face, .fl-page-line, .fl-pip-dot, .fl-flip [part="track"], .fl-list .aw-listbox-item::before { transition:none; }
+    .fl-tree [part="group"], .fl-zoom-in > [data-entering], .fl-zoom-out > [data-entering] { animation:none; }
+}

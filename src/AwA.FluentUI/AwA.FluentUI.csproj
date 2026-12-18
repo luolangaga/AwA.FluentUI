@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <DefineConstants>$(DefineConstants);AWA_ORIGINAL_MEDIA</DefineConstants>
+    <Description>Native AwAUI controls and motion resources based on WinUIonWeb.</Description>
+    <PackageTags>awaui;fluent;winui;desktop</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../AwA.FluentUI.Avalonia/Controls/Media/Windows/WindowsMediaEnginePlayback.cs" Link="Media/WindowsMediaEnginePlayback.cs" />
+    <Compile Include="../AwA.FluentUI.Avalonia/Controls/Media/Windows/WindowsMediaEngineSession.cs" Link="Media/WindowsMediaEngineSession.cs" />
+    <InternalsVisibleTo Include="AwA.FluentUI.Tests" />
+    <ProjectReference Include="../../vendor/Generator/AwAUI.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <EmbeddedResource Include="**/*.css;Visuals/Resources/*" Exclude="bin/**;obj/**" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../licenses/**/*" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalAwAUI)' != 'true'">
+    <PackageReference Include="AwAUI" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Controls.DataGrid" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Media" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Charts" Version="$(AwAUIVersion)" />
+  </ItemGroup>
+  <!-- 用仓库内的 AwAUI 源码验证底层滚动/动画修复，不改发布包默认依赖。 -->
+  <ItemGroup Condition="'$(UseLocalAwAUI)' == 'true'">
+    <ProjectReference Include="../../.refs/AwAUI/src/AwAUI/AwAUI.csproj" />
+    <ProjectReference Include="../../.refs/AwAUI/src/AwAUI.Controls.DataGrid/AwAUI.Controls.DataGrid.csproj" />
+    <ProjectReference Include="../../.refs/AwAUI/src/Media/AwAUI.Media/AwAUI.Media.csproj" />
+    <ProjectReference Include="../../.refs/AwAUI/src/AwAUI.Charts/AwAUI.Charts.csproj" />
+  </ItemGroup>
+</Project>

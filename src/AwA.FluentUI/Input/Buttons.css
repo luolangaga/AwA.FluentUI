@@ -1,0 +1,168 @@
+/* Use separate edges for the one-pixel elevation stroke in the Win templates. */
+.fw-input-button, .fw-input-link, .fw-input-dropdown .aw-drop-down-button-trigger,
+.fw-input-split > .aw-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  box-sizing:border-box; min-height:32px; padding:5px 11px 6px; border-radius:4px;
+  border:1px solid var(--ButtonControlElevationBorderBrushSide, var(--aw-border));
+  border-top-color:var(--ButtonControlElevationBorderBrushTop, var(--aw-border));
+  border-bottom-color:var(--ButtonControlElevationBorderBrushBottom, var(--aw-border));
+  color:var(--ButtonForeground, var(--aw-text)); background-color:var(--ButtonBackground, var(--aw-surface));
+  font-size:14px; font-weight:400; line-height:19px; cursor:pointer; user-select:none;
+  background-clip:padding-box;
+  box-shadow:none; transition:background-color 83ms linear;
+}
+/* Align the standard button text baseline without changing its 32 DIP outer box. */
+.fw-input-button { padding-top:5.5px; padding-bottom:5.5px; }
+/* The repeat template raises its content half a DIP inside the same face. */
+.fw-input-button.aw-repeat-button { padding-top:5px; padding-bottom:6px; }
+.fw-input-button:hover, .fw-input-dropdown .aw-drop-down-button-trigger:hover, .fw-input-split > .aw-button:hover {
+  background-color:var(--ButtonBackgroundPointerOver); color:var(--ButtonForegroundPointerOver);
+}
+.fw-input-button:active, .fw-input-dropdown .aw-drop-down-button-trigger:active,
+.fw-input-split > .aw-button:active, .fw-input-split > .aw-split-button-toggle[data-state="open"] {
+  background-color:var(--ButtonBackgroundPressed); color:var(--ButtonForegroundPressed); border-color:var(--ButtonBorderBrushPressed);
+}
+.fw-input-button:disabled, .fw-input-dropdown .aw-drop-down-button-trigger:disabled, .fw-input-split > .aw-button:disabled {
+  color:var(--ButtonForegroundDisabled); background-color:var(--ButtonBackgroundDisabled);
+  border-color:var(--ButtonBorderBrushDisabled); opacity:1; cursor:default;
+}
+.fw-input-button.accent, .fw-input-split:has(> [aria-pressed="true"]) > .aw-button {
+  color:var(--AccentButtonForeground, white); background-color:var(--AccentButtonBackground, var(--aw-accent));
+  background-clip:border-box;
+  border-color:var(--ButtonAccentControlElevationBorderBrushSide);
+  border-top-color:var(--ButtonAccentControlElevationBorderBrushTop);
+  border-bottom-color:var(--ButtonAccentControlElevationBorderBrushBottom);
+}
+.fw-input-button.accent:hover, .fw-input-split:has(> [aria-pressed="true"]) > .aw-button:hover {
+  background-color:var(--AccentButtonBackgroundPointerOver); color:var(--AccentButtonForegroundPointerOver);
+}
+.fw-input-button.accent:active, .fw-input-split:has(> [aria-pressed="true"]) > .aw-button:active,
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle[data-state="open"] {
+  background-color:var(--AccentButtonBackgroundPressed); color:var(--AccentButtonForegroundPressed); border-color:transparent;
+}
+.fw-input-button.accent:disabled, .fw-input-split:has(> [aria-pressed="true"]) > .aw-button:disabled {
+  color:var(--AccentButtonForegroundDisabled); background-color:var(--AccentButtonBackgroundDisabled); border-color:transparent;
+}
+.fw-input-toggle[aria-pressed="mixed"] { color:var(--ToggleButtonForegroundIndeterminate); background-color:var(--ToggleButtonBackgroundIndeterminate); }
+.fw-input-toggle[aria-pressed="mixed"]:hover { background-color:var(--ToggleButtonBackgroundIndeterminatePointerOver); }
+.fw-input-toggle[aria-pressed="mixed"]:active { background-color:var(--ToggleButtonBackgroundIndeterminatePressed); color:var(--ToggleButtonForegroundIndeterminatePressed); }
+.fw-input-toggle[aria-pressed="mixed"]:disabled { background-color:var(--ToggleButtonBackgroundIndeterminateDisabled); color:var(--ToggleButtonForegroundIndeterminateDisabled); }
+.fw-input-button.fw-subtle { border-color:transparent; background-color:var(--SubtleButtonBackground); color:var(--SubtleButtonForeground); }
+.fw-input-button.fw-subtle:hover { background-color:var(--SubtleButtonBackgroundPointerOver); }
+.fw-input-button.fw-subtle:active { background-color:var(--SubtleButtonBackgroundPressed); color:var(--SubtleButtonForegroundPressed); }
+.fw-input-button.fw-subtle:disabled { background-color:var(--SubtleButtonBackgroundDisabled); color:var(--SubtleButtonForegroundDisabled); }
+.fw-input-link { border-color:transparent; background-color:var(--HyperlinkButtonBackground); color:var(--HyperlinkButtonForeground); text-decoration:underline; }
+.fw-input-link.fw-no-underline { text-decoration:none; }
+.fw-input-link:hover { color:var(--HyperlinkButtonForegroundPointerOver); background-color:var(--HyperlinkButtonBackgroundPointerOver); }
+.fw-input-link:active { color:var(--HyperlinkButtonForegroundPressed); background-color:var(--HyperlinkButtonBackgroundPressed); }
+.fw-input-link:disabled { opacity:1; cursor:default; color:var(--HyperlinkButtonForegroundDisabled); background-color:var(--HyperlinkButtonBackgroundDisabled); }
+.fw-input-split { display:inline-flex; gap:0; align-items:stretch; }
+.fw-input-split > .aw-split-button-primary { border-radius:4px 0 0 4px; border-right-width:0; min-width:35px; min-height:var(--fw-split-min-height, 32px); padding:var(--fw-split-primary-padding, 5px 11px 6px); }
+.fw-input-split > .aw-split-button-toggle {
+  position:relative; width:36px; min-width:36px; min-height:var(--fw-split-min-height, 32px);
+  border-radius:0 4px 4px 0; border-left:1px solid transparent; padding:0; color:var(--SplitButtonForegroundSecondary);
+  --fw-split-divider-stroke:var(--SplitButtonBorderBrushDivider);
+  --fw-split-divider-base:var(--ButtonBackground);
+}
+/* The icon-only ToggleSplitButton reserves a 42/36 DIP split
+   including the shared divider; the root target row is 78 DIP. */
+.fw-toggle-split-icon > .aw-split-button-primary { --fw-split-primary-padding:5px 10.5px 6px; }
+
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-button {
+  background-color:var(--SplitButtonBackgroundChecked,var(--AccentButtonBackground));
+}
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-button:hover {
+  background-color:var(--SplitButtonBackgroundCheckedPointerOver,var(--AccentButtonBackgroundPointerOver));
+}
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-button:active,
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle[data-state="open"] {
+  background-color:var(--SplitButtonBackgroundCheckedPressed,var(--AccentButtonBackgroundPressed));
+}
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-button:disabled {
+  background-color:var(--SplitButtonBackgroundCheckedDisabled,var(--AccentButtonBackgroundDisabled));
+}
+/* WinUI layers its one-DIP divider on the face, not on the surrounding card. */
+.fw-input-split > .aw-split-button-toggle::before {
+  content:""; pointer-events:none; position:absolute; inset-inline-start:-1px; top:-1px; bottom:-1px; width:1px;
+  background:linear-gradient(var(--fw-split-divider-stroke), var(--fw-split-divider-stroke)), var(--fw-split-divider-base);
+}
+.fw-input-split > .aw-split-button-toggle:hover { --fw-split-divider-base:var(--ButtonBackgroundPointerOver); }
+.fw-input-split > .aw-split-button-toggle:active, .fw-input-split > .aw-split-button-toggle[data-state="open"] { --fw-split-divider-base:var(--ButtonBackgroundPressed); }
+.fw-input-split > .aw-split-button-toggle:disabled { --fw-split-divider-base:var(--ButtonBackgroundDisabled); }
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle {
+  --fw-split-divider-stroke:var(--SplitButtonBorderBrushCheckedDivider);
+  --fw-split-divider-base:var(--SplitButtonBackgroundChecked,var(--AccentButtonBackground));
+}
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle:hover { --fw-split-divider-base:var(--SplitButtonBackgroundCheckedPointerOver,var(--AccentButtonBackgroundPointerOver)); }
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle:active,
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle[data-state="open"] { --fw-split-divider-base:var(--SplitButtonBackgroundCheckedPressed,var(--AccentButtonBackgroundPressed)); }
+.fw-input-split:has(> [aria-pressed="true"]) > .aw-split-button-toggle:disabled { --fw-split-divider-base:var(--SplitButtonBackgroundCheckedDisabled,var(--AccentButtonBackgroundDisabled)); }
+/* Reconcile the half-DIP difference in WinUI and AwA text-run advances. */
+.fw-input-dropdown .aw-drop-down-button-trigger { gap:8.5px; }
+/* Shared 12 DIP outline from WinUI AnimatedChevronDownSmallVisualSource. */
+:root { --fw-small-chevron-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%22-6%20-6%2012%2012%22%3E%3Cpath%20d%3D%22M%20-3.8540001%20-2.1040001%20C%20-3.6589999%20-2.299%20-3.3410001%20-2.299%20-3.1459999%20-2.1040001%20L%200%201.043%20L%203.1459999%20-2.1040001%20C%203.3410001%20-2.299%203.6589999%20-2.299%203.8540001%20-2.1040001%20C%204.0489998%20-1.909%204.0489998%20-1.591%203.8540001%20-1.396%20L%200.354%202.1040001%20C%200.159%202.299%20-0.159%202.299%20-0.354%202.1040001%20L%20-3.8540001%20-1.396%20C%20-4.0489998%20-1.591%20-4.0489998%20-1.909%20-3.8540001%20-2.1040001%20Z%22%2F%3E%3C%2Fsvg%3E"); }
+.fw-input-dropdown [part="indicator"],
+.fw-input-split [part="toggle"] > [part="indicator"] {
+  display:block; width:12px; height:12px; margin:0; flex-shrink:0; pointer-events:none;
+  border:0; clip-path:none; transform:none;
+  background-color:var(--DropDownButtonForegroundSecondary);
+  mask-image:var(--fw-small-chevron-mask); mask-repeat:no-repeat; mask-position:center; mask-size:12px 12px;
+}
+.fw-input-dropdown .aw-drop-down-button-trigger:hover [part="indicator"] {
+  background-color:var(--DropDownButtonForegroundSecondaryPointerOver, var(--DropDownButtonForegroundSecondary));
+}
+.fw-input-dropdown .aw-drop-down-button-trigger:active [part="indicator"] {
+  background-color:var(--DropDownButtonForegroundSecondaryPressed, var(--DropDownButtonForegroundSecondary));
+}
+.fw-input-dropdown .aw-drop-down-button-trigger:disabled [part="indicator"] {
+  background-color:var(--ButtonForegroundDisabled);
+}
+.fw-input-split [part="toggle"] > [part="indicator"] { position:relative; top:.5px; background-color:var(--SplitButtonForegroundSecondary); }
+.fw-input-split [part="toggle"]:hover > [part="indicator"] {
+  background-color:var(--SplitButtonForegroundSecondaryPointerOver, var(--SplitButtonForegroundSecondary));
+}
+.fw-input-split [part="toggle"]:active > [part="indicator"] {
+  background-color:var(--SplitButtonForegroundSecondaryPressed, var(--SplitButtonForegroundSecondary));
+}
+.fw-input-split [part="toggle"]:disabled > [part="indicator"] { background-color:var(--ButtonForegroundDisabled); }
+.fw-input-split:has(> [aria-pressed="true"]) [part="toggle"] > [part="indicator"] {
+  background-color:var(--SplitButtonForegroundChecked, white);
+}
+.fw-input-split:has(> [aria-pressed="true"]) [part="toggle"]:hover > [part="indicator"] {
+  background-color:var(--SplitButtonForegroundCheckedPointerOver, var(--SplitButtonForegroundChecked, white));
+}
+.fw-input-split:has(> [aria-pressed="true"]) [part="toggle"]:is(:active,[data-state="open"]) > [part="indicator"] {
+  background-color:var(--SplitButtonForegroundCheckedPressed, var(--SplitButtonForegroundChecked, white));
+}
+.fw-input-split:has(> [aria-pressed="true"]) [part="toggle"]:disabled > [part="indicator"] {
+  background-color:var(--SplitButtonForegroundCheckedDisabled, var(--ButtonForegroundDisabled));
+}
+.fw-input-button:focus-visible, .fw-input-link:focus-visible, .fw-input-dropdown [part="trigger"]:focus-visible,
+.fw-input-split > .aw-button:focus-visible, .fw-input-check:focus-visible, .fw-input-radio:focus-visible,
+.fw-input-switch:focus-visible, .fw-input-combo:focus-visible, .fw-input-rating:focus-visible, .fw-input-slider:focus-visible {
+  outline:2px solid var(--FocusStrokeColorOuterBrush, var(--aw-text)); outline-offset:2px;
+}
+/* WinUI system focus uses two strokes outside the button: 1 DIP inner and 2 DIP outer. */
+.fw-input-button:focus-visible, .fw-input-link:focus-visible {
+  outline-offset:1px;
+  box-shadow:0 0 0 1px var(--FocusStrokeColorInnerBrush, var(--aw-surface));
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-input-button, .fw-input-link, .fw-input-dropdown .aw-drop-down-button-trigger,
+  .fw-input-split > .aw-button, .fw-input-dropdown [part="indicator"],
+  .fw-input-split [part="toggle"] > [part="indicator"] {
+    transition:none;
+  }
+}
+
+/* ToggleButton state transitions are measured separately from the ordinary
+   Button hover. The checked plate enters more slowly than the release starts. */
+.fw-input-button.fw-input-toggle {
+  transition:background-color 100ms cubic-bezier(.2,.31,.76,.89);
+}
+.fw-input-button.fw-input-toggle[aria-pressed="true"] {
+  transition-timing-function:cubic-bezier(.38,.26,.69,.59);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-input-button.fw-input-toggle { transition:none; }
+}

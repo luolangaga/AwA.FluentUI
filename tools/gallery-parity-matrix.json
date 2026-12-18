@@ -1,0 +1,2017 @@
+{
+  "format": 1,
+  "created": "2026-12-17",
+  "reference": "Microsoft WinUI Gallery 3.0.4.0 and WinUI 3",
+  "catalogEntries": 220,
+  "skipped": 0,
+  "gate": "Do not mark a pass without same counterpart and conditions, exact RGBA pixels, and exact input-aligned lossless frames for supported dynamic states. Mark custom-only entries only after checking the native catalog; do not remove their documentation.",
+  "stateCoverage": [
+    "normal",
+    "hover",
+    "pressed",
+    "released",
+    "keyboard-focus",
+    "disabled",
+    "selected",
+    "reduced-motion",
+    "rapid-reselection"
+  ],
+  "conditionCoverage": [
+    "light",
+    "dark",
+    "high-contrast",
+    "DPI/viewport",
+    "locale/accent"
+  ],
+  "galleryShell": [
+    {
+      "entry": "Gallery sidebar selection",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Native two-layer handoff and color; perimeter pixels and strict sequence remain open. The shell is separate from the NavigationView control sample."
+    }
+  ],
+  "entries": [
+    {
+      "category": "基本输入",
+      "entry": "Button",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Matched static and pointer-state takes at 200%; residual glyph/contour and presentation timing differences."
+    },
+    {
+      "category": "基本输入",
+      "entry": "CheckBox",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "200% light; three settled states and guarded Space checkbox reveal captured. Native-vector path now draws progressively; source phase and strict RGBA remain open."
+    },
+    {
+      "category": "基本输入",
+      "entry": "ComboBox",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200%: source chevron, selected Green pill, overlaid rows, acrylic tint and two native reveal runs. Remaining edges, text, timing, dark/contrast and full matrix. See gallery-parity.md. Editable Font Size shows all 14 choices, flips above near the bottom, rows 376 x 66 at 200 percent. Upward repeat reveal from bottom edge: first visible about 47 ms and top visible about 213 ms on both; intermediate frames are diagnostic because UIA Expand and Invoke differ."
+    },
+    {
+      "category": "基本输入",
+      "entry": "ComboBoxItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "基本输入",
+      "entry": "DropDownButton",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "200% Email arrow and menu verified by paired static and animation takes; tint, top-down reveal, keyboard focus and geometry improved. Residual pixel and timing differences."
+    },
+    {
+      "category": "基本输入",
+      "entry": "HyperlinkButton",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Light 200% official stock normal/disabled vs real AwA. Geometry 314 x 64. Rest underline removed and actual Windows text accent restored; 1084 normal and 929 disabled RGBA pixels differ. Motion, hover and focus not qualified."
+    },
+    {
+      "category": "基本输入",
+      "entry": "RadioButton",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "200% light; selected/unselected circle geometry and unselected pointer press preview compared. Stroke, antialias, release and presentation timing remain open."
+    },
+    {
+      "category": "基本输入",
+      "entry": "RadioButtons",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "基本输入",
+      "entry": "Rating",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent RatingControl1, five stars plus caption: unset / 4 / 2. Original RangeValue, candidate fixture Invoke with RangeValue readback. Visible stars raised about 16 physical px within existing 32 DIP input target; four-star ROI 5359 to 1292/23360 differences. Hover, pointer animation, disabled and strict parity still open."
+    },
+    {
+      "category": "基本输入",
+      "entry": "RepeatButton",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Light 200% real normal/disabled opens with scoped UIA one increment. 224 vs 223 px wide, consistent label line and correct stable fill. Common face differs on 839 normal/737 disabled RGBA. Native 250/250ms defaults now match; AwA controlled clock mouse/Space only, not a paired desktop hold or frame test."
+    },
+    {
+      "category": "基本输入",
+      "entry": "Slider",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Simple horizontal 200 DIP slider at 200%; full rail and matched 40→60 drag verified structurally. 604/22680 static differences; timing/contour remain open."
+    },
+    {
+      "category": "基本输入",
+      "entry": "SplitButton",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "200% light text sample matches 255x58 box, divider position/color and thresholded chevron geometry. Edge pixels, other states and native motion still open."
+    },
+    {
+      "category": "基本输入",
+      "entry": "ToggleButton",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent standard Toggle1, 214 x 64 pixels, UIA Toggle across unchecked, checked, unchecked again, and disabled. Settled mismatch 806, 809, 842, 705 of 13696 respectively. Checked fill #0067C0. Animation shape, compositor latency, hover, dark, mixed and strict frames are open."
+    },
+    {
+      "category": "基本输入",
+      "entry": "ToggleSplitButton",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "192 DPI captured official Bullets off/on and AwA. On-state chevron bright pixels 0 to 28 (native 26). Native and current AwA outer rectangles both 156x66; accent, focus, and motion not fully matched; original primary and flyout each have a real UIA name."
+    },
+    {
+      "category": "基本输入",
+      "entry": "ToggleSwitch",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Matched keyboard input and static takes at 200%; residual contour and opening timing differences."
+    },
+    {
+      "category": "集合",
+      "entry": "CollectionViewSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "GroupStyle",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "TreeViewItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "TreeViewNode",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "DataTemplate",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "DataTemplateSelector",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsPanelTemplate",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsStackPanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "ScrollContentPresenter",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "CollectionLayout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "StackLayout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "UniformGridLayout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "LinedFlowLayout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ActivityFeedLayout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "VariedImageSizeLayout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsWrapGrid",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "VirtualizingStackPanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "SwipeItems",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "FlipView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "GridView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemContainer",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsControl",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsRepeater",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsRepeaterScrollHost",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ItemsView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ListBox",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "ListView",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light/200%: single 696x80 rows and blue marker 20/192 differing RGBA pixels; multiple 796x100 rows, two concurrent choices, checked plate 151/1600. Pointer, focus, themes and full timing still pending."
+    },
+    {
+      "category": "集合",
+      "entry": "TreeView",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Basic tree, light/200%: 56 px rows, 64 px pitch, 32 px child indent; glyph 36/247 and selected pill 24/192 RGBA pixels differ. Real arrow click and headless keys passed; selected child left patch 0/2520 differing pixels after full-width correction. Multiple UIA child/parent tri-state verified; checked plate 158/1600, fully stable first check 353.1 ms vs 367.6 ms native. UIA ExpandCollapse bridge pending."
+    },
+    {
+      "category": "集合",
+      "entry": "TableView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "AnnotatedScrollBar",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "PagerControl",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "PipsPager",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent, horizontal 10 pages, 5 visible. Native 1-2-3-1 verified through selection. Interactive row 328 to 216 physical px, matching native; initial RGBA differences 1119 to 150. Focus and raster differences remain; no strict pass."
+    },
+    {
+      "category": "滚动",
+      "entry": "ParallaxView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "RefreshContainer",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "RefreshVisualizer",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "ScrollBar",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "ScrollView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "ScrollViewer",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "SemanticZoom",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "滚动",
+      "entry": "SwipeControl",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "192 DPI matched 500x68 DIP stable face. Interior 940x80 RGBA differences 75200 to 1433 after the theme fill correction. Gesture preview and Archive verified independently; Windows frames, corners and full state parity pending."
+    },
+    {
+      "category": "文本",
+      "entry": "Run",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "Span",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "Bold",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "Italic",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "Underline",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "Paragraph",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "LineBreak",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "Hyperlink",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "InlineUIContainer",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "TextHighlighter",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "TextRange",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "日期和时间",
+      "entry": "CalendarDatePicker",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Light 200 percent, December 2026: face 222 px wide and header plus trigger 109 to 117 px (native118). Calendar plate 592 to 600 px; dates pitch 80 to 84 px. Normalized popup crop differences 28294 to 20767 of 256940. Stable native popup only; no motion pass."
+    },
+    {
+      "category": "日期和时间",
+      "entry": "CalendarView",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "日期和时间",
+      "entry": "DatePicker",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "日期和时间",
+      "entry": "TimePicker",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Light 200% Arrival time empty face matched at 484 x 60. Borders and labels localized. 2445 RGBA differences in 492 x 114 crop; not opened."
+    },
+    {
+      "category": "日期和时间",
+      "entry": "PickerColumn",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "日期和时间",
+      "entry": "DateTimePickerFlyout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "基本输入",
+      "entry": "ColorPicker",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "AutoSuggestBox",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Light 200 percent, Fold test: both show Foldex and Scottish Fold. Candidate adjusted width 580 to 600 px, row heights 64 to 80 px, pitch 68 to 80 px, popup gap 14 to 4 px matching native. Differences 73336/95400 normalized pixels; native popup has no matching motion capture."
+    },
+    {
+      "category": "文本",
+      "entry": "TextBox",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 192-DPI captioned sample: baseline height 109 px, updated 117, native 118; settled placeholder mismatch 7393 to 3843/24780. Real text input clear and focus passed headless; UIA SetValue bypasses vendor input event. Selection/caret, animation, other themes and DPIs are pending. Targeted desktop WM_CHAR and actual Clear Invoke also verified, with no global keyboard event."
+    },
+    {
+      "category": "文本",
+      "entry": "PasswordBox",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 192-DPI empty captioned fixture: 109 to 117 physical px versus native 118; idle 17430 to 7227 and focused 20909 to 7573 of 70800 pixels differ. Mask and reveal interaction, themes, and strict timing remain open."
+    },
+    {
+      "category": "文本",
+      "entry": "NumberBox",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 192-DPI Inline NumberBox, UIA Increase/Decrease 10 to 20 to 10; 8085 to 3178 of 33748 settled pixels differ. Compact owned HWND captured, actual hide/reopen and blue-white selection verified. Exact animation, popup shadow, edge placement, repeated press, dark, high contrast and other DPIs remain open."
+    },
+    {
+      "category": "文本",
+      "entry": "TextBlock",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "RichEditBox",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "RichTextBlock",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "文本",
+      "entry": "RichTextBlockOverflow",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "状态和信息",
+      "entry": "ProgressBar",
+      "nativeCounterpart": "yes",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 192 DPI native WGC. Running track removed; settled error 1556->20/1560 and settled determinate 25 408->22/1560 exact RGBA differences. Edges and phase/input remain unmatched; no full theme/RTL matrix."
+    },
+    {
+      "category": "状态和信息",
+      "entry": "ProgressRing",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "60 DIP light/200%: determinate snapshots at 55 and 25 differ 441/14400 and 211/14400 pixels; spinner pulse width and measured peak interval closer, first presentation and phases not strict."
+    },
+    {
+      "category": "状态和信息",
+      "entry": "InfoBadge",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent: icon/value/dot compared for four native sample styles. Icon width 38 to 32 physical px, value width36, dot width8. Whole sample Attention mismatch 1254 to 546 of 8352. Measured native swatches supplied in fixture; native style transitions, auto theme mapping and exact comparison still pending."
+    },
+    {
+      "category": "状态和信息",
+      "entry": "InfoBar",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent wide InfoBar, four matching flat severity backgrounds, native layered glyphs and 1389 x 100 plate. Info differences 25705 to 14316 / 138900; open-close observed as discrete. Remaining font rasterization, info icon accent, narrow layouts, dark and high contrast."
+    },
+    {
+      "category": "状态和信息",
+      "entry": "InfoBarPanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Expander",
+      "nativeCounterpart": "yes",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 192 DPI native WGC. Open RGBA 9032->2424/91400; closed header 3464->1258/43872; closed chevron 176->63/1008. Up also captured: closed 1258/43872, open 2422/91400. Reduced-animation focus returns to the header. Open/close not phase-aligned; dark/RTL/contrast and full interactions pending."
+    },
+    {
+      "category": "布局",
+      "entry": "ExpanderBase",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "SettingsCard",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "ContentDialog",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent paired UIA Invoke open and Cancel. Outer plate width 840 to 640 physical px (native640), height446 to442 (native440). Title, body and button origin Y match. Final 55085/299136 differing RGBA pixels in centered window crop incl. margins. No exact animation pass."
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "Popup",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "Flyout",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "200% Empty cart, inline WGC captures. Offset and material adjusted, split fade/slide no text scaling, close not matched. Typography and viewport remain diagnostic."
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "FlyoutAnimation",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "TeachingTip",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "ToolTip",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "对话框和浮层",
+      "entry": "ToolTipService",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "状态和信息",
+      "entry": "FocusVisual",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Grid",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "GridDefinitions",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "GridRowDefinitions",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "GridColumnDefinitions",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "RowDefinition",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "ColumnDefinition",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "StackPanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "WrapPanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "RelativePanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Border",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Canvas",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "LayoutPanel",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Viewbox",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "VariableSizedWrapGrid",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "VirtualizingUniformGrid",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "ContentPresenter",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Page",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "UserControl",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "SwitchPresenter",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "Case",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "Rectangle",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "Ellipse",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "Polygon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "NavigationView",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Separate native control sample at 582/728 DIP; row geometry and clipped selection layers measured. Remaining background, edges and trigger-to-frame timings."
+    },
+    {
+      "category": "导航",
+      "entry": "NavigationViewItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "NavigationViewItemHeader",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "NavigationViewItemSeparator",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "Frame",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "TabView",
+      "nativeCounterpart": "yes",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 192 DPI selection: 75540/79393/83179 -> 4927/4939/4924 differing RGBA pixels of 98432. No extra fade in final capture; triggers differ. Keyboard focus and selection independent. Wide-layout add/close captured: native insertion ~601-934ms and AwA ~623-914ms; close rapid in both. Exact motion, narrow scroll/reorder, themes/scale and RTL remain open."
+    },
+    {
+      "category": "导航",
+      "entry": "TabViewItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "BreadcrumbBar",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Custom template source at 200%; correct observable data and matching UIA return to Folder1. 3454 RGBA differences full path, 1712 shortened out of 63360; focus and overflow/timing not strict."
+    },
+    {
+      "category": "导航",
+      "entry": "BreadcrumbBarItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "Pivot",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "192 DPI email sample: body matches UIA geometry; 3 of 4 header widths match. Native selected pipe jumps to the new header with no intermediate strip, now reproduced in WGC. Text, palette, content transition, and strict sequence remain open."
+    },
+    {
+      "category": "导航",
+      "entry": "PivotItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "SelectorBar",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "WinUI Gallery basic SelectorBar, light/200%: three stationary accent pills 32x6, 18/192 differing RGBA pixels each; per-item growth/no sweep, timings not equal. See gallery-parity.md."
+    },
+    {
+      "category": "导航",
+      "entry": "SelectorBarItem",
+      "nativeCounterpart": "identified",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "WinUI Gallery basic SelectorBar, light/200%: three stationary accent pills 32x6, 18/192 differing RGBA pixels each; per-item growth/no sweep, timings not equal. See gallery-parity.md."
+    },
+    {
+      "category": "布局",
+      "entry": "SplitView",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": "Inline 200% stock IsPaneOpen UIA and AwA paired static. Pane and host colors match, stable open 13168 and closed 4115 RGBA differences out of 224000. Motion not qualified."
+    },
+    {
+      "category": "外壳",
+      "entry": "TitleBar",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "AppBarButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "AppBarSeparator",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "AppBarToggleButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "CommandBar",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "CommandBarFlyout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "MenuBar",
+      "nativeCounterpart": "confirmed",
+      "static": "diagnostic",
+      "motion": "diagnostic",
+      "strictPass": false,
+      "note": "Light 200 percent, scoped File Expand/Collapse. Native heading and option dimensions now matched: 82/87/98 x 64 px, gaps16; 176 x56 rows, 64 pitch, first row 10 px below. 43421/43648 differing RGBA pixels in aligned option strip; material/typography and timing not exact."
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "MenuBarItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "MenuFlyout",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "MenuFlyoutItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "MenuFlyoutSeparator",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "MenuFlyoutSubItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "ToggleMenuFlyoutItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "RadioMenuFlyoutItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "MediaPlayerElement",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "MediaTransportControls",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "CaptureElement",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkCanvas",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbar",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbarToolButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbarBallpointPenButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbarFountainPenButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbarPencilButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbarHighlighterButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "InkToolbarEraserButton",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "Chart",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "Samples",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "CategoryAxis",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "LinearAxis",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "DateTimeAxis",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "LineSeries",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "AreaSeries",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图表",
+      "entry": "BarSeries",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "Line",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "Polyline",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "Path",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "LineGeometry",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "RectangleGeometry",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "EllipseGeometry",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "形状",
+      "entry": "GeometryGroup",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "SlideNavigationTransitionInfo",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "菜单和工具栏",
+      "entry": "SplitMenuFlyoutItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "SymbolIconSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "FontIconSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "PathIconSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "ImageIconSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "BitmapIconSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "EntranceNavigationTransitionInfo",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "DrillInNavigationTransitionInfo",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "SuppressNavigationTransitionInfo",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "CommonNavigationTransitionInfo",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "ContinuumNavigationTransitionInfo",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "NavigationThemeTransition",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "导航",
+      "entry": "TransitionCollection",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "GradientStop",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "Setter",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "StaticResource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "VerticalAlignment",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "Thickness",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "布局",
+      "entry": "ControlTemplate",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "集合",
+      "entry": "SwipeItem",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "FontIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "SymbolIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "PathIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "IconSourceElement",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "BitmapIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "图标",
+      "entry": "ImageIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "Image",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "BitmapImage",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "SvgImageSource",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "媒体",
+      "entry": "PersonPicture",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "动画",
+      "entry": "AnimatedIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "动画",
+      "entry": "AnimatedVisualPlayer",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "动画",
+      "entry": "CopyFeedbackIcon",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "DesignResourceTable",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "ThemeShadow",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "RadialGradientBrush",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "SystemBackdropElement",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "SolidColorBrush",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "LinearGradientBrush",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "AcrylicBrush",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "MicaBackdrop",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "DesktopAcrylicBackdrop",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "Style",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "ResourceDictionary",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    },
+    {
+      "category": "设计",
+      "entry": "HorizontalAlignment",
+      "nativeCounterpart": "unchecked",
+      "static": "not_captured",
+      "motion": "not_captured",
+      "strictPass": false,
+      "note": ""
+    }
+  ]
+}

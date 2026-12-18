@@ -1,0 +1,309 @@
+/* Fluent navigation surfaces use the WinUI theme brush aliases supplied by the host. */
+.fl-frame, .fl-navigation, .fl-tabs, .fl-selector-root, .fl-nav-body, .fl-nav-page, .fl-command-stack {
+    display:flex; flex-direction:column; min-width:0; min-height:0; box-sizing:border-box; color:var(--aw-text);
+}
+.fl-navigation, .fl-tabs, .fl-frame { overflow:hidden; }
+.fl-nav-glyph, .fl-nav-icon {
+    font-family:'Segoe Fluent Icons','Segoe MDL2 Assets'; font-weight:400; font-size:16px; line-height:16px;
+    display:inline-flex; align-items:center; justify-content:center; flex:none; width:16px; height:16px;
+}
+.fl-nav-row, .fl-nav-icon, .fl-crumb, .fl-tab-header, .fl-selector-item, .fl-command, .fl-menu-heading, .fl-menu-item {
+    display:flex; align-items:center; position:relative; flex-shrink:0; box-sizing:border-box; gap:8px; padding:0;
+    background:transparent; color:var(--TextFillColorPrimaryBrush,var(--aw-text)); border:0; border-radius:4px;
+    transition:background-color 83ms cubic-bezier(0,0,0,1), color 83ms cubic-bezier(0,0,0,1);
+}
+.fl-nav-row:hover, .fl-nav-icon:hover, .fl-crumb:hover, .fl-menu-heading:hover, .fl-menu-heading[data-state="open"],
+.fl-menu-item:hover, .fl-menu-item:focus, .fl-menu-item[data-state="open"] { background:var(--SubtleFillColorSecondaryBrush,var(--aw-control-hover)); }
+.fl-nav-row:active, .fl-nav-icon:active, .fl-crumb:active, .fl-menu-heading:active, .fl-menu-item:active {
+    background:var(--SubtleFillColorTertiaryBrush,var(--aw-control-pressed)); color:var(--TextFillColorSecondaryBrush);
+}
+.fl-nav-row:focus-visible, .fl-nav-icon:focus-visible, .fl-crumb:focus-visible, .fl-selector-item:focus-visible,
+.fl-tab-header:focus-visible, .fl-command:focus-visible, .fl-menu-heading:focus-visible, .fl-menu-item:focus-visible {
+    outline:2px solid var(--FocusStrokeColorOuterBrush,var(--aw-text)); outline-offset:-2px;
+}
+.fl-nav-row:disabled, .fl-nav-icon:disabled, .fl-selector-item:disabled, .fl-tab-header:disabled, .fl-menu-heading:disabled,
+.fl-menu-item:disabled, .fl-command:disabled { color:var(--TextFillColorDisabledBrush,var(--aw-disabled-text)); background:transparent; }
+.fl-nav-label { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; }
+.fl-nav-icon { width:36px; height:32px; justify-content:center; }
+.fl-titlebar, .fl-nav-commands, .fl-crumbs, .fl-nav-top, .fl-tabs-row, .fl-pivot-headers, .fl-selector, .fl-commandbar {
+    box-sizing:border-box; display:flex; flex-direction:row; min-width:0; align-items:center; color:var(--aw-text);
+}
+.fl-titlebar { height:32px; padding:0 8px; gap:8px; font-size:12px; }
+.fl-titlebar.fl-expanded { height:48px; }
+.fl-titlebar .fl-nav-icon { height:calc(100% - 4px); }
+.fl-nav-muted, .fl-menu-gesture { color:var(--TextFillColorSecondaryBrush); }
+.fl-nav-commands { height:42px; padding:4px; }
+.fl-nav-commands .fl-nav-icon { width:40px; height:36px; }
+.fl-navigation > .fl-split { flex:1; }
+/* NavigationView owns the 4 DIP list inset; generic SplitView padding
+   must not shrink it again or double the flyout's border inset. */
+.fl-navigation > .fl-split > [part="body"] > [part="pane"] { padding:0; border-width:0; }
+.fl-split > [part="body"] > [part="pane"] { transition:width 250ms cubic-bezier(0.1,0.9,0.2,1); }
+.fl-split > [part="body"] > [part="pane"][data-overlay] {
+    background:var(--NavigationViewDefaultPaneBackground,var(--aw-surface)); border:1px solid var(--aw-border);
+    border-radius:0 8px 8px 0; box-shadow:0 8px 16px #0000001f; animation:fl-pane-left 250ms cubic-bezier(.1,.9,.2,1);
+}
+.fl-split[data-pane-placement="right"] > [part="body"] > [part="pane"][data-overlay] { border-radius:8px 0 0 8px; animation-name:fl-pane-right; }
+/* WinUI's standalone SplitView leaves its containing surface and pane layout
+   to its owner; the NavigationView adaptation keeps its separate chrome. */
+.fl-split.fl-split-standalone > [part="body"] {
+    border:0; border-radius:0; background:transparent;
+}
+.fl-split.fl-split-standalone > [part="body"] > [part="pane"]:not([data-overlay]) {
+    border:0; padding:0; text-align:start;
+}
+.fl-split.fl-split-pane-brush > [part="body"] > [part="pane"] { background:var(--fw-split-pane-background); }
+@media (forced-colors: active) {
+    .fl-split.fl-split-pane-brush > [part="body"] > [part="pane"] { background:Canvas; }
+}
+.fl-nav-side { display:flex; flex-direction:column; box-sizing:border-box; height:100%; min-height:0; gap:4px; padding:4px; }
+.fl-nav-row { min-height:36px; padding:0 12px; gap:12px; align-self:stretch; font-size:14px; }
+.fl-nav-row.fl-active { background:var(--NavigationViewItemBackgroundSelected,var(--aw-control-hover)); }
+.fl-nav-row.fl-active:hover { background:var(--NavigationViewItemBackgroundSelectedPointerOver,var(--aw-control-pressed)); }
+.fl-nav-heading { padding:12px 12px 4px; font-size:14px; font-weight:600; }
+.fl-nav-rule, .fl-menu-rule { flex:none; height:1px; margin:4px 0; background:var(--DividerStrokeColorDefaultBrush,var(--aw-border)); }
+.fl-nav-top { gap:4px; padding:4px; flex:none; overflow-x:auto; }
+.fl-nav-top .fl-nav-row.fl-active { background:transparent; }
+.fl-nav-top .fl-nav-row.fl-active:hover { background:var(--aw-control-hover); }
+.fl-nav-top .fl-nav-rule { width:1px; height:20px; }
+.fl-nav-marker, .fl-nav-underline, .fl-selector-line { position:absolute; pointer-events:none; border-radius:2px; background:var(--NavigationViewSelectionIndicatorForeground,var(--aw-accent)); }
+.fl-nav-marker { left:0; top:50%; margin-top:-8px; width:3px; height:16px; animation:fl-nav-grow-y 167ms cubic-bezier(0,0,0,1); transition:transform 83ms ease-out; }
+.fl-nav-row:active .fl-nav-marker { transform:scaleY(.625); }
+.fl-nav-underline { bottom:0; height:3px; left:12px; right:12px; animation:fl-nav-grow-x 167ms cubic-bezier(0,0,0,1); }
+.fl-nav-body { flex:1; overflow:auto; height:100%; padding:16px; gap:12px; border:1px solid var(--CardStrokeColorDefaultBrush,var(--aw-border)); border-radius:8px 0 0 0; background:var(--NavigationViewContentBackground,var(--aw-surface)); }
+/* flex-basis must be auto: a 0 basis collapses the page to zero height inside an auto-height frame. */
+.fl-nav-page { flex:1 1 auto; }
+.fl-nav-enter { animation:fl-nav-enter 333ms cubic-bezier(.1,.9,.2,1); }
+.fl-nav-drill { animation:fl-nav-drill 250ms cubic-bezier(.1,.9,.2,1); }
+.fl-nav-right { animation:fl-nav-right 250ms cubic-bezier(.1,.9,.2,1); }
+.fl-nav-left { animation:fl-nav-left 250ms cubic-bezier(.1,.9,.2,1); }
+.fl-crumbs { gap:0; overflow:hidden; }
+.fl-crumbs > .fl-nav-glyph { font-size:12px; color:var(--TextFillColorSecondaryBrush); }
+.fl-crumb { height:26px; min-width:0; padding:0 1px; font-size:14px; line-height:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:none; }
+.fl-crumbs-templated .fl-crumb { height:25px; }
+.fl-crumb.fl-active { flex-shrink:1; }
+.fl-tabs { background:var(--TabViewBackground,transparent); }
+.fl-tabs-row { position:relative; flex:none; gap:0; align-items:flex-end; padding:8px 4px 0; }
+.fl-tabs-row::before { content:""; position:absolute; pointer-events:none; inset:auto 0 0; height:1px; background:var(--TabViewBorderBrush,var(--CardStrokeColorDefaultBrush)); }
+.fl-tabs-list { display:flex; min-width:0; overflow-x:auto; flex:0 1 auto; gap:0; padding:0 4px; align-items:flex-end; }
+.fl-tab { position:relative; display:flex; align-items:center; height:32px; min-width:40px; max-width:240px; flex:none; border-radius:8px 8px 0 0; background:var(--TabViewItemHeaderBackground,transparent); transition:background-color 83ms ease-out, transform 167ms ease-out; }
+.fl-tab.fl-equal { flex:1 1 240px; width:240px; min-width:100px; }
+.fl-tab:hover:not(.fl-active):not(.fl-tab-disabled) { background:var(--TabViewItemHeaderBackgroundPointerOver,var(--aw-control-hover)); }
+.fl-tab:active:not(.fl-active):not(.fl-tab-disabled) { background:var(--TabViewItemHeaderBackgroundPressed,var(--aw-control-pressed)); }
+.fl-tab[data-divider="true"]::after { content:""; position:absolute; pointer-events:none; top:8px; bottom:8px; right:0; width:1px; background:var(--TabViewItemSeparator,var(--DividerStrokeColorDefaultBrush)); }
+.fl-tabs-list:dir(rtl) .fl-tab[data-divider="true"]::after, [dir="rtl"] .fl-tabs-list .fl-tab[data-divider="true"]::after { right:auto; left:0; }
+.fl-tab-shape { position:absolute; pointer-events:none; inset:0 -1px 0; border:1px solid var(--TabViewBorderBrush,var(--CardStrokeColorDefaultBrush)); border-bottom:0; border-radius:8px 8px 0 0; background:var(--TabViewItemHeaderBackgroundSelected,var(--aw-surface)); }
+/* The selected tab curves out into the divider at both bottom corners. */
+.fl-tab-shape::before,.fl-tab-shape::after { content:""; position:absolute; pointer-events:none; bottom:0; width:4px; height:4px; }
+.fl-tab-shape::before { left:-4px; background:radial-gradient(circle at left top,transparent 3px,var(--TabViewBorderBrush,var(--CardStrokeColorDefaultBrush)) 3px 4px,var(--TabViewItemHeaderBackgroundSelected,var(--aw-surface)) 4px); }
+.fl-tab-shape::after { right:-4px; background:radial-gradient(circle at right top,transparent 3px,var(--TabViewBorderBrush,var(--CardStrokeColorDefaultBrush)) 3px 4px,var(--TabViewItemHeaderBackgroundSelected,var(--aw-surface)) 4px); }
+/* The new slot lays out first, then the inactive label fades in from the native list entrance. */
+.fl-tab.fl-tab-inserted { animation:fl-tab-arrive 333ms linear 525ms backwards; }
+.fl-tab.fl-tab-inserted.fl-active,.fl-tab.fl-tab-inserted:focus-within { opacity:1 !important; }
+@keyframes fl-tab-arrive { from { opacity:0; } to { opacity:1; } }
+.fl-tab.fl-drop { transform:translateX(6px); border-left:3px solid var(--aw-accent); }
+.fl-tab-header { flex:1; min-width:0; height:32px; padding:0 4px 0 8px; gap:9px; font-family:var(--fw-font-small,var(--aw-font-family)); font-size:12px; line-height:16px; transition:none; color:var(--TabViewItemHeaderForeground,var(--aw-text-muted)); }
+.fl-tabs-list:dir(rtl) .fl-tab-header, [dir="rtl"] .fl-tabs-list .fl-tab-header { padding:0 8px 0 4px; }
+.fl-tab.fl-active:not(.fl-tab-disabled) .fl-tab-header { color:var(--TabViewItemHeaderForegroundSelected,var(--aw-text)); font-weight:600; }
+.fl-tab.fl-tab-disabled .fl-tab-header { color:var(--TabViewItemHeaderForegroundDisabled,var(--aw-disabled-text)); }
+.fl-tab-add, .fl-tab-close { flex:none; width:32px; height:24px; font-size:12px; }
+.fl-tab-close { margin-inline-end:4px; }
+.fl-tab-add { margin:0 0 3px 3px; }
+.fl-tabs-row:dir(rtl) .fl-tab-add, [dir="rtl"] .fl-tabs-row .fl-tab-add { margin:0 3px 3px 0; }
+.fl-tab.fl-overlay .fl-tab-close { opacity:0; pointer-events:none; transition:opacity 83ms ease-out; }
+.fl-tab.fl-overlay:hover .fl-tab-close, .fl-tab.fl-overlay:focus-within .fl-tab-close { opacity:1; pointer-events:auto; }
+.fl-tabs-panel { flex:1; min-width:0; min-height:0; overflow:auto; }
+.fl-selector-root { gap:12px; overflow:hidden; }
+.fl-selector { position:relative; overflow-x:auto; flex:1 1 auto; }
+.fl-selector-item { justify-content:center; flex:none; height:36px; padding:0 10px; white-space:nowrap; color:var(--SelectorBarItemForeground,var(--aw-text)); }
+.fl-selector-item:hover { color:var(--SelectorBarItemForegroundPointerOver,var(--TextFillColorSecondaryBrush)); }
+.fl-selector-item:active { color:var(--SelectorBarItemForegroundPressed,var(--TextFillColorTertiaryBrush)); }
+.fl-selector-item.fl-active { color:var(--SelectorBarItemForegroundSelected,var(--aw-text)); }
+.fl-selector-line { bottom:2px; left:0; height:3px; background:var(--SelectorBarItemPillFill,var(--aw-accent)); transition:transform 167ms cubic-bezier(0,0,0,1), width 167ms cubic-bezier(0,0,0,1); }
+.fl-selector-standard { display:flex; flex-direction:row; padding:4px 0; gap:0; }
+.fl-selector-standard .fl-selector-item {
+    position:relative; box-sizing:border-box; height:40px; padding:10px 12px 10px; gap:8px;
+    background:var(--SelectorBarItemBackground,transparent); box-shadow:none; border:0;
+    font-size:14px; font-weight:400; line-height:20px; border-radius:var(--ControlCornerRadius,4px);
+}
+.fl-selector-standard .fl-selector-item > .fl-nav-glyph {
+    width:20px; height:20px; line-height:20px; flex:none; text-align:center;
+    font-size:20px; margin:0 -2px; transform:scale(.8);
+}
+.fl-selector-standard .fl-selector-item:hover {
+    color:var(--SelectorBarItemForegroundPointerOver,var(--TextFillColorSecondaryBrush));
+    background:var(--SelectorBarItemBackgroundPointerOver,transparent);
+}
+.fl-selector-standard .fl-selector-item:active {
+    color:var(--SelectorBarItemForegroundPressed,var(--TextFillColorTertiaryBrush));
+    background:var(--SelectorBarItemBackgroundPressed,transparent);
+}
+.fl-selector-standard .fl-selector-item.fl-active:active {
+    color:var(--SelectorBarItemForegroundPointerOver,var(--TextFillColorSecondaryBrush));
+}
+.fl-selector-standard .fl-selector-item:disabled {
+    opacity:1; color:var(--SelectorBarItemForegroundDisabled,var(--TextFillColorDisabledBrush));
+}
+.fl-selector-pill {
+    position:absolute; pointer-events:none; left:50%; margin-left:-8px; bottom:0; width:16px; height:3px;
+    border-radius:2px / 1px; background:var(--SelectorBarItemPillFill,var(--AccentFillColorDefaultBrush,var(--aw-accent)));
+}
+.fl-selector-pill-enter { animation:fl-selector-pill-enter 200ms cubic-bezier(0,0,0,1); }
+@keyframes fl-selector-pill-enter {
+    from { transform:scaleX(.25); opacity:0; }
+    to { transform:scaleX(1); opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) { .fl-selector-pill-enter { animation:none !important; } }
+.fl-pivot-root { gap:0; }
+.fl-pivot-title { margin:14px 0 12px 12px; min-height:20px; font-size:14px; font-weight:700; }
+/* Tracking calibrated for AwA text shaping against the native Pivot, not raw XAML spacing. */
+.fl-pivot .fl-selector-item { height:48px; padding:0 12px; font-size:24px; font-weight:350; line-height:32px; letter-spacing:-.015em; color:var(--PivotHeaderItemForegroundUnselected,var(--TextFillColorSecondaryBrush)); }
+.fl-pivot .fl-selector-item.fl-active { color:var(--PivotHeaderItemForegroundSelected,var(--aw-text)); }
+.fl-pivot .fl-selector-line { left:12px; right:12px; background:var(--PivotHeaderItemSelectedPipeFill,var(--aw-accent)); transition:none; }
+.fl-pivot-root > .fl-nav-page { padding:0 12px; }
+.fl-pivot-root > .fl-pivot-enter {
+    --fl-pivot-start:20px;
+    animation:fl-pivot-shift-in 767ms cubic-bezier(.1,.9,.2,1) both, fl-pivot-fade-in 333ms cubic-bezier(.1,.9,.2,1) both;
+}
+.fl-pivot-root > .fl-pivot-enter-back { --fl-pivot-start:-20px; }
+.fl-pivot-root > .fl-pivot-exit {
+    --fl-pivot-stop:-7px; pointer-events:none;
+    animation:fl-pivot-shift-out 83ms linear both, fl-pivot-fade-out 67ms linear both;
+}
+.fl-pivot-root > .fl-pivot-exit-back { --fl-pivot-stop:7px; }
+@keyframes fl-pivot-shift-in { from { transform:translateX(var(--fl-pivot-start,20px)); } to { transform:translateX(0); } }
+@keyframes fl-pivot-shift-out { from { transform:translateX(0); } to { transform:translateX(var(--fl-pivot-stop,-7px)); } }
+@keyframes fl-pivot-fade-in { from { opacity:0; } to { opacity:1; } }
+@keyframes fl-pivot-fade-out { from { opacity:1; } to { opacity:0; } }
+@media (prefers-reduced-motion:reduce) {
+    .fl-pivot-root > .fl-pivot-enter, .fl-pivot-root > .fl-pivot-exit { animation:none !important; }
+}
+
+/* Popup content is portalled. Match only surfaces populated by these menu items. */
+.fl-menu-bar { display:flex; align-items:center; gap:0; background:var(--MenuBarBackground,transparent); }
+.fl-menu-bar.fl-standalone { display:inline-flex; align-self:flex-start; }
+.fl-menu-heading { padding:0 12px; height:32px; }
+.fl-menu-bar:not(.fl-standalone) { width:max-content; gap:8px; padding:4px; }
+.fl-menu-bar:not(.fl-standalone) > .fl-menu-heading { padding-inline:10px; }
+.fl-menu-bar > .aw-menu-item > [data-indicator="chevron"] { display:none; }
+.fl-menu-button { min-height:32px; padding:5px 12px; border:1px solid var(--aw-border); border-radius:4px; color:var(--aw-text); background:var(--ControlFillColorDefaultBrush,var(--aw-surface)); }
+.fl-menu-button:hover, .fl-menu-button[data-state="open"] { background:var(--ControlFillColorSecondaryBrush,var(--aw-control-hover)); }
+.aw-menu-content:has(.fl-menu-item), .aw-menu-flyout-content:has(.fl-menu-item), .fl-commands-popup {
+    padding:4px; min-width:136px; width:max-content; box-sizing:border-box;
+    border:1px solid var(--SurfaceStrokeColorFlyoutBrush,var(--aw-border)); border-radius:8px;
+    background:var(--AcrylicInAppFillColorDefaultBrush,var(--aw-surface)); color:var(--aw-text);
+    box-shadow:0 8px 16px #0000001f, 0 0 2px #0000001a; backdrop-filter:blur(20px);
+}
+.aw-menu-content:has(.fl-menu-item)[data-state="open"], .aw-menu-flyout-content:has(.fl-menu-item)[data-state="open"],
+.fl-commands-popup[data-state="open"] { animation:fl-menu-in 167ms cubic-bezier(0,0,0,1); }
+.aw-menu-content:has(.fl-menu-item)[data-state="closed"], .aw-menu-flyout-content:has(.fl-menu-item)[data-state="closed"],
+.fl-commands-popup[data-state="closed"] { animation:fl-menu-out 83ms cubic-bezier(1,0,1,1) forwards; }
+.fl-commands-popup.fl-no-motion { animation:none; }
+.fl-menu-item { min-height:32px; gap:12px; padding:5px 12px; justify-content:flex-start; }
+/* MenuBar opens a MenuFlyout, not a ComboBox list. Keep its backdrop and
+   state brushes scoped to the direct entries; other popup types retain theirs. */
+.aw-menu-content:has(> .fl-menubar-entry) {
+    min-width:98px; gap:4px;
+    background-color:rgba(252,252,252,.91);
+    backdrop-filter:blur(30px) saturate(150%);
+    border-color:var(--MenuFlyoutPresenterBorderBrush,var(--SurfaceStrokeColorFlyoutBrush));
+}
+.theme-dark .aw-menu-content:has(> .fl-menubar-entry),
+[data-theme="dark"] .aw-menu-content:has(> .fl-menubar-entry) {
+    background-color:rgba(47,47,47,.96);
+}
+.theme-highcontrast .aw-menu-content:has(> .fl-menubar-entry),
+.theme-high-contrast .aw-menu-content:has(> .fl-menubar-entry),
+[data-theme="high-contrast"] .aw-menu-content:has(> .fl-menubar-entry) {
+    background-color:Canvas; backdrop-filter:none;
+}
+@media (forced-colors: active) {
+    .aw-menu-content:has(> .fl-menubar-entry) { background-color:Canvas; backdrop-filter:none; }
+}
+.aw-menu-content[data-side="bottom"]:has(> .fl-menubar-entry) { translate:0 -4px; }
+.aw-menu-content[data-side="top"]:has(> .fl-menubar-entry) { translate:0 4px; }
+.aw-menu-content > .fl-menu-item.fl-menubar-entry {
+    min-height:28px; padding:3.5px 11px 4.5px;
+    background-color:var(--MenuFlyoutItemBackground); color:var(--MenuFlyoutItemForeground);
+}
+.aw-menu-content > .fl-menu-item.fl-menubar-entry:hover,
+.aw-menu-content > .fl-menu-item.fl-menubar-entry[data-highlighted] {
+    background-color:var(--MenuFlyoutItemBackgroundPointerOver); color:var(--MenuFlyoutItemForegroundPointerOver);
+}
+.aw-menu-content > .fl-menu-item.fl-menubar-entry:active {
+    background-color:var(--MenuFlyoutItemBackgroundPressed); color:var(--MenuFlyoutItemForegroundPressed);
+}
+.aw-menu-content > .fl-menu-item.fl-menubar-entry:disabled {
+    background-color:var(--MenuFlyoutItemBackgroundDisabled); color:var(--MenuFlyoutItemForegroundDisabled);
+}
+.fl-menu-label { display:flex; align-items:center; gap:12px; flex:1; white-space:nowrap; }
+.fl-menu-gesture, .fl-menu-item [part="gesture"] { margin-left:auto; padding-left:24px; font-size:12px; }
+.fl-menu-item > [data-indicator="check"] { width:12px; height:12px; }
+.fl-menu-item[role="menuitemradio"] > [data-indicator="check"] { width:9px; height:9px; border-radius:5px; background:currentColor; }
+.fl-menu-item[aria-checked="false"] > [data-indicator="check"] { opacity:0; }
+.fl-commandbar { padding:4px; min-height:40px; background:var(--CommandBarBackground,transparent); }
+.fl-command-rule { flex:none; width:1px; height:20px; margin:0 5.5px; background:var(--AppBarSeparatorForeground,var(--aw-border)); }
+.fl-command { flex:none; border:0; box-shadow:none; min-width:40px; min-height:32px; align-items:center; justify-content:center; }
+.fl-command.fl-compact { width:48px; height:40px; }
+.fl-command.fl-caption { flex-direction:column; width:68px; min-height:56px; gap:4px; padding:6px 4px 4px; }
+.fl-command.fl-caption .fl-command-text { font-size:12px; max-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fl-command.fl-inline { height:36px; padding:0 12px; }
+.fl-command:hover { background:var(--AppBarButtonBackgroundPointerOver,var(--aw-control-hover)); }
+.fl-command:active { background:var(--AppBarButtonBackgroundPressed,var(--aw-control-pressed)); }
+.fl-command.fl-checked { background:var(--AppBarToggleButtonBackgroundChecked,var(--aw-accent)); color:var(--TextOnAccentFillColorPrimaryBrush,var(--aw-accent-text)); }
+.fl-command.fl-checked:hover { background:var(--AppBarToggleButtonBackgroundCheckedPointerOver,var(--aw-accent)); }
+.fl-command.fl-checked:active { background:var(--AppBarToggleButtonBackgroundCheckedPressed,var(--aw-accent)); }
+.fl-command-more { width:40px; }
+.fl-command-content { min-width:0; overflow:hidden; }
+.fl-commands-panel { display:flex; flex-direction:column; min-width:160px; max-height:360px; overflow:auto; }
+.fl-command-stack .fl-commands-panel { border-top:1px solid var(--aw-border); padding-top:4px; animation:fl-menu-in 167ms cubic-bezier(0,0,0,1); }
+.fl-command.fl-secondary { justify-content:flex-start; height:32px; gap:12px; }
+.fl-commands-popup .fl-commandbar { padding:0; }
+@keyframes fl-menu-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fl-menu-out { from { opacity:1; } to { opacity:0; } }
+@keyframes fl-nav-enter { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fl-nav-drill { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+@keyframes fl-nav-right { from { opacity:0; transform:translateX(-48px); } to { opacity:1; transform:translateX(0); } }
+@keyframes fl-nav-left { from { opacity:0; transform:translateX(48px); } to { opacity:1; transform:translateX(0); } }
+@keyframes fl-pane-left { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+@keyframes fl-pane-right { from { transform:translateX(100%); } to { transform:translateX(0); } }
+@keyframes fl-nav-grow-y { from { transform:scaleY(.25); } to { transform:scaleY(1); } }
+@keyframes fl-nav-grow-x { from { transform:scaleX(.25); } to { transform:scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .fl-nav-page, .fl-nav-marker, .fl-nav-underline, .fl-selector-line, .fl-split [part="pane"], .fl-tab,
+    .fl-commands-popup, .fl-commands-panel, .aw-menu-content:has(.fl-menu-item), .aw-menu-flyout-content:has(.fl-menu-item) {
+        animation:none !important; transition:none !important;
+    }
+}
+/* The outgoing and incoming selection shapes are separately clipped
+   to their respective items, including during the 200/600 ms stretch. */
+.fl-nav-side { position:relative; }
+.fl-nav-pill-clip { position:absolute; left:0; top:0; width:3px; height:0; overflow:hidden; pointer-events:none; }
+.fl-nav-pill {
+  position:absolute; left:0; top:0; width:3px; height:16px; border-radius:1.5px / 2px;
+  background:var(--NavigationViewSelectionIndicatorForeground,var(--aw-accent)); pointer-events:none;
+  transform-origin:center top; animation-name:var(--fl-nav-pill-motion, none);
+  animation-duration:600ms; animation-fill-mode:both;
+}
+.fl-nav-pill-outgoing { opacity:0; }
+@keyframes fl-nav-pill-stretch {
+  from { transform:translateY(var(--fl-nav-pill-from,0px)); opacity:1; animation-timing-function:cubic-bezier(.9,.1,1,.2); }
+  33.3333% { transform:translateY(var(--fl-nav-pill-stretch-top,0px)) scaleY(var(--fl-nav-pill-stretch-scale,1)); opacity:1; animation-timing-function:cubic-bezier(.1,.9,.2,1); }
+  to { transform:translateY(var(--fl-nav-pill-to,0px)); opacity:var(--fl-nav-pill-tail,1); }
+}
+@keyframes fl-nav-pill-appear { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes fl-nav-pill-disappear { from { transform:scaleY(1); opacity:1; } to { transform:scaleY(0); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .fl-nav-pill { animation:none !important; } }
+
+/* A Frame fills the host that gives it height (WinUI behaviour); inside an auto-height host the
+   percentage resolves to auto, so the page still sizes to its content instead of collapsing. */
+.fl-frame { height: 100%; min-height: 0; }
+/* Expanding a group slides its nested rows down instead of popping them in. Only nested rows carry
+   the animation, and their inline animation-delay staggers them by order. */
+.fl-nav-row[style*="animation-delay"] {
+    animation: fl-nav-nest-in 220ms cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+@keyframes fl-nav-nest-in {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+}

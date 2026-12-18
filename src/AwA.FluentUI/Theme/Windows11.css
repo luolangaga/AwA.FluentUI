@@ -1,0 +1,78 @@
+/* Windows 11 / Fluent 2 shell tokens. WinUI 3 typography, motion curves and focus visuals. */
+:root[data-aw-fluent] {
+  /* One accent source of truth: AwAUI tokens drive the WinUI brush names, so buttons, switches,
+     check boxes, progress and selection can never drift apart. */
+  --accent-base: var(--aw-accent);
+  --accent-fill: var(--aw-accent);
+  --accent-hover: color-mix(in srgb, var(--aw-accent) 90%, transparent);
+  --accent-pressed: color-mix(in srgb, var(--aw-accent) 80%, transparent);
+  --AccentFillColorDefaultBrush: var(--aw-accent);
+  --AccentFillColorSecondaryBrush: color-mix(in srgb, var(--aw-accent) 90%, transparent);
+  --AccentFillColorTertiaryBrush: color-mix(in srgb, var(--aw-accent) 80%, transparent);
+  --AccentButtonBackground: var(--aw-accent);
+  --AccentButtonBackgroundPointerOver: color-mix(in srgb, var(--aw-accent) 90%, transparent);
+  --AccentButtonBackgroundPressed: color-mix(in srgb, var(--aw-accent) 80%, transparent);
+  --CheckBoxCheckBackgroundFillChecked: var(--aw-accent);
+  --ToggleSwitchFillOn: var(--aw-accent);
+  --ProgressBarForeground: var(--aw-accent);
+
+  --aw-font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --fw-font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --fw-font-small: "Segoe UI Variable Small", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  /* Motion: WinUI Fast / Normal / Slow / Emphasis. */
+  --fw-duration-fast: 83ms;
+  --fw-duration-normal: 167ms;
+  --fw-duration-slow: 250ms;
+  --fw-duration-emphasis: 333ms;
+  --fw-ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --fw-ease-accelerate: cubic-bezier(1, 0, 1, 1);
+  --fw-ease-standard: cubic-bezier(0.8, 0, 0.2, 1);
+  --fw-ease-point-to-point: cubic-bezier(0.55, 0.55, 0, 1);
+
+  /* Fluent elevation. */
+  --fw-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.06);
+  --fw-shadow-dialog: 0 16px 32px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.08);
+}
+
+.fw-display { font-family: var(--fw-font-display); }
+.fw-small { font-family: var(--fw-font-small); }
+.fw-caption { font-size: 12px; line-height: 16px; color: var(--aw-text-muted); }
+.fw-body-strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* WinUI draws a 2px focus rectangle with a 1px gap. */
+:root[data-aw-fluent] :focus-visible {
+  outline: 2px solid var(--aw-text);
+  outline-offset: 1px;
+}
+
+/* Fluent reveal highlight on interactive surfaces. */
+.fw-reveal {
+  background-image: radial-gradient(circle at var(--fw-pointer-x, 50%) var(--fw-pointer-y, 50%), rgba(255, 255, 255, 0.09), transparent 60%);
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-aw-fluent] {
+    --fw-duration-fast: 1ms;
+    --fw-duration-normal: 1ms;
+    --fw-duration-slow: 1ms;
+    --fw-duration-emphasis: 1ms;
+  }
+}
+
+/* WinUI 3 draws text-field focus as a 2px accent underline. The base theme also paints a full outline,
+   which reads as a double border around a focused field, so it is removed here. */
+:root .aw-textbox:focus-within {
+    outline: none;
+}
+/* WinUI 3 draws a text field's border with a 6% white stroke in dark mode. The base theme uses a solid
+   #555, which reads as a bright rim against a dark field. */
+:root .aw-textbox {
+    border-color: var(--ControlStrokeColorDefaultBrush, #00000014);
+}
+:root[data-theme="dark"] .aw-textbox,
+:root[data-aw-dark="true"] .aw-textbox {
+    border-color: #ffffff10;
+    border-bottom-color: #ffffff4d;
+}

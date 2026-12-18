@@ -1,0 +1,61 @@
+.fl-media-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 4px;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    transition: background-color 83ms cubic-bezier(0,0,0,1), transform 83ms cubic-bezier(0,0,0,1);
+}
+.fl-media-tool.selected, .fl-media-tool:hover { background: rgba(128,128,128,.16); }
+.fl-media-tool:active { transform: scale(.94); background: rgba(128,128,128,.24); }
+.fl-media-tool:disabled { opacity: .42; }
+.fl-ink-options {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--aw-border);
+    background: var(--aw-surface);
+    color: var(--aw-text);
+    border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0,0,0,.14);
+    animation: fl-ink-show 167ms cubic-bezier(0,0,0,1);
+}
+@keyframes fl-ink-show { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.fl-media-player { display:flex; flex-direction:column; width:100%; overflow:hidden; background:#000; }
+/* Native-only surfaces with an independent HWND keep the docked fallback.
+   Composited video pixels and controls are siblings in the same render tree. */
+.fl-media-player.composited { position:relative; }
+.fl-media-player.composited > .fl-media-video-frame {
+    position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
+}
+.fl-media-player.composited > .fl-transport-slot {
+    position:absolute; left:0; right:0; bottom:0; background:transparent;
+}
+.fl-media-player.composited .fl-transport {
+    background:rgba(24,24,24,.82); color:white; border-color:rgba(255,255,255,.30);
+}
+@media (forced-colors:active) {
+    .fl-media-player.composited .fl-transport { background:Canvas; color:CanvasText; border-color:ButtonBorder; }
+}
+.fl-transport-slot {
+    flex:none; box-sizing:border-box; max-height:50%; min-height:0; overflow-y:auto; overflow-x:hidden; padding:0 12px 12px; background:var(--aw-surface);
+    transition:opacity 167ms cubic-bezier(0,0,0,1);
+}
+.fl-transport-slot.fading { opacity:0; }
+.fl-transport-slot.hidden { display:none; }
+.fl-transport-slot:focus-within { opacity:1; }
+@media (prefers-reduced-motion:reduce) { .fl-transport-slot { transition:none; } }
+.fl-transport {
+    display:flex; flex-direction:column; padding:3px 8px; border-radius:8px;
+    border:1px solid var(--aw-border); background:var(--aw-surface); color:var(--aw-text);
+}
+.fl-transport-row { display:flex; flex-direction:row; align-items:center; justify-content:center; flex-wrap:wrap; }
+.fl-transport-row .fl-media-tool { width:40px; height:40px; }
+.fl-transport-times { display:flex; flex-direction:row; justify-content:space-between; padding:0 7px 2px; font-size:12px; }
+.fl-media-buffer { height:4px; width:22%; border-radius:2px; background:var(--aw-accent); animation:fl-media-load 1400ms cubic-bezier(.8,0,.2,1) infinite; }
+@keyframes fl-media-load { from { transform:translateX(0%); } to { transform:translateX(350%); } }

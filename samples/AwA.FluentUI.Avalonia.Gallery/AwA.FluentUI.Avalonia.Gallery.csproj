@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../GalleryShared/GalleryVerification.cs" Link="GalleryVerification.cs" />
+    <ProjectReference Include="../../src/AwA.FluentUI.Avalonia/AwA.FluentUI.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="../AwA.FluentUI.Gallery/Shell/Assets/TubaHome-hero-light.jpg" Link="GalleryAssets/TubaHome-hero-light.jpg" />
+    <AvaloniaResource Include="../AwA.FluentUI.Gallery/Shell/Assets/TubaHome-hero-dark.jpg" Link="GalleryAssets/TubaHome-hero-dark.jpg" />
+    <AvaloniaResource Include="../AwA.FluentUI.Gallery/Shell/Assets/AppIcon-192.png" Link="GalleryAssets/AppIcon-192.png" />
+    <None Include="../AwA.FluentUI.Gallery/Shell/Assets/NOTICE.md" Link="GalleryAssets/NOTICE.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../AwA.FluentUI.Gallery/Shell/Assets/WinUI-Gallery.LICENSE.txt" Link="GalleryAssets/WinUI-Gallery.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../AwA.FluentUI.Gallery/Shell/Assets/WinUIonWeb-Gallery.LICENSE.txt" Link="GalleryAssets/WinUIonWeb-Gallery.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

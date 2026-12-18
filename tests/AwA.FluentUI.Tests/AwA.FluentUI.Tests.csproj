@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <None Include="../WinUIonWeb.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../WinUIonWeb.extra.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../upstream-api.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/AwA.FluentUI.Docs/Assets/NotoSansSC-Subset.ttf.coverage.txt"
+          Link="FontCoverage.txt" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../samples/AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+    <ProjectReference Include="../../samples/AwA.FluentUI.Docs.Core/AwA.FluentUI.Docs.Core.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="AwAUI.Headless" Version="$(AwAUIVersion)" />
+  </ItemGroup>
+</Project>

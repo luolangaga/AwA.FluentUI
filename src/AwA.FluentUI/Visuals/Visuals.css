@@ -1,0 +1,14 @@
+.fw-visual { flex-shrink: 0; }
+[dir="rtl"] .fw-mirror { transform: scaleX(-1); }
+.fw-person { position:relative; display:flex; align-items:center; justify-content:center; border-radius:50%; background-color:var(--ControlStrongFillColorDefaultBrush, #666); color:white; }
+.fw-person-badge { position:absolute; bottom:-2px; right:-2px; border-radius:50%; background-color:var(--aw-accent); color:var(--aw-accent-text); min-width:20px; height:20px; padding:0 4px; font-size:11px; display:flex; align-items:center; justify-content:center; }
+.fw-motion-trigger { display:flex; align-items:center; justify-content:center; width:60px; height:60px; border-radius:4px; border:1px solid var(--aw-border); color:var(--aw-text); background:var(--aw-control); }
+.fw-motion-trigger:hover { background:var(--aw-control-hover); }
+.fw-motion-trigger:active { background:var(--aw-control-pressed); }
+.fw-shadow,.fw-material,.fw-gradient { border-radius:8px; padding:24px; }
+.fw-mica { background:linear-gradient(125deg,var(--aw-bg),var(--aw-surface)); }
+.fw-micaalt { background:linear-gradient(120deg,var(--aw-control-hover),var(--aw-bg)); }
+.fw-solid,.fw-shadow { background:var(--aw-surface); }
+.fw-acrylic { background-color:rgba(252,252,252,.78);backdrop-filter:blur(30px) saturate(150%); }
+[data-theme=dark] .fw-acrylic { background-color:rgba(44,44,44,.78); }
+.fw-color-row { display:flex; align-items:center; gap:12px; padding:6px 0; }

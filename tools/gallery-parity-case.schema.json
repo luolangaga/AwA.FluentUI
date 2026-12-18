@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AwA.FluentUI Gallery capture cases (version 1)",
+  "description": "Declarative inputs for one-machine sequential capture. A valid case is not proof of matching conditions or strict parity. Actual results, exact timestamps, and input guards belong in capture manifests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "cases"
+  ],
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "description": "Locate exactly one UIA element in the verified window and optional named parent. A selector is not proof of window ownership.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controlType"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "automationId"
+          ]
+        },
+        {
+          "required": [
+            "name"
+          ]
+        }
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "automationId": {
+          "$ref": "#/$defs/name"
+        },
+        "containerAutomationId": {
+          "$ref": "#/$defs/name"
+        },
+        "controlType": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "description": "Exact physical-pixel crop relative to the verified capture item; bounds must also pass the capture executable's guards.",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
+    },
+    "verify": {
+      "description": "Confirm the semantic state transition independently of pixels.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "equals"
+      ],
+      "properties": {
+        "property": {
+          "enum": [
+            "toggleState",
+            "isSelected",
+            "expandCollapseState",
+            "value",
+            "hasKeyboardFocus",
+            "isOffscreen",
+            "name"
+          ]
+        },
+        "equals": {
+          "type": [
+            "boolean",
+            "number",
+            "string"
+          ]
+        }
+      }
+    },
+    "action": {
+      "description": "Only scoped UIA or no input is described here; OS input needs an independent opt-in and foreground checks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "focus",
+            "select",
+            "toggle",
+            "invoke",
+            "expand",
+            "collapse",
+            "setRangeValue"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "verify": {
+          "$ref": "#/$defs/verify"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "setRangeValue"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "dpi",
+        "locale",
+        "viewport",
+        "accent",
+        "reducedMotion"
+      ],
+      "properties": {
+        "theme": {
+          "enum": [
+            "light",
+            "dark",
+            "high-contrast"
+          ]
+        },
+        "dpi": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locale": {
+          "$ref": "#/$defs/name"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "highContrastTheme": {
+          "$ref": "#/$defs/name"
+        },
+        "textScale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "theme": {
+                "const": "high-contrast"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "highContrastTheme"
+            ]
+          }
+        }
+      ]
+    },
+    "native": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pageAutomationId",
+        "target",
+        "region",
+        "restore"
+      ],
+      "properties": {
+        "pageAutomationId": {
+          "$ref": "#/$defs/name"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "captureOwnedPopup": {
+          "type": "boolean"
+        },
+        "restore": {
+          "enum": [
+            "snapshot_then_restore",
+            "no_state_change"
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixtureArgs",
+        "target",
+        "region"
+      ],
+      "properties": {
+        "fixtureArgs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^--parity-[a-z0-9-]+$"
+          }
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entry",
+        "state",
+        "conditions",
+        "native",
+        "candidate",
+        "action",
+        "capture"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "entry": {
+          "$ref": "#/$defs/name"
+        },
+        "state": {
+          "$ref": "#/$defs/name"
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "native": {
+          "$ref": "#/$defs/native"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "capture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "durationMs",
+            "preRollMs"
+          ],
+          "properties": {
+            "durationMs": {
+              "type": "integer",
+              "minimum": 250,
+              "maximum": 5000
+            },
+            "preRollMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4750
+            }
+          }
+        }
+      }
+    }
+  }
+}

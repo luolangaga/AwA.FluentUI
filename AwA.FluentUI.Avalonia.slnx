@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AwA.FluentUI.Avalonia/AwA.FluentUI.Avalonia.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/AwA.FluentUI.Avalonia.Gallery/AwA.FluentUI.Avalonia.Gallery.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AwA.FluentUI.Avalonia.Tests/AwA.FluentUI.Avalonia.Tests.csproj" />
+  </Folder>
+</Solution>

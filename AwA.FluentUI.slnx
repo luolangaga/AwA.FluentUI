@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/"><Project Path="src/AwA.FluentUI/AwA.FluentUI.csproj" /></Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+    <Project Path="samples/AwA.FluentUI.Gallery.Desktop/AwA.FluentUI.Gallery.Desktop.csproj" />
+    <Project Path="samples/AwA.FluentUI.Gallery.Browser/AwA.FluentUI.Gallery.Browser.csproj" />
+    <Project Path="samples/AwA.FluentUI.Docs/AwA.FluentUI.Docs.csproj" />
+    <Project Path="samples/AwA.FluentUI.Docs.Core/AwA.FluentUI.Docs.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/"><Project Path="tests/AwA.FluentUI.Tests/AwA.FluentUI.Tests.csproj" /></Folder>
+</Solution>
