@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);AWA_ORIGINAL_MEDIA</DefineConstants>
     <Description>Native AwAUI controls and motion resources based on WinUIonWeb.</Description>
     <PackageTags>awaui;fluent;winui;desktop</PackageTags>
@@ -8,8 +9,6 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../AwA.FluentUI.Avalonia/Controls/Media/Windows/WindowsMediaEnginePlayback.cs" Link="Media/WindowsMediaEnginePlayback.cs" />
-    <Compile Include="../AwA.FluentUI.Avalonia/Controls/Media/Windows/WindowsMediaEngineSession.cs" Link="Media/WindowsMediaEngineSession.cs" />
     <InternalsVisibleTo Include="AwA.FluentUI.Tests" />
     <ProjectReference Include="../../vendor/Generator/AwAUI.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <EmbeddedResource Include="**/*.css;Visuals/Resources/*" Exclude="bin/**;obj/**" />
