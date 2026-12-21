@@ -99,10 +99,12 @@ GalleryApplication.ParityToggleMotion = args.Contains("--parity-toggle-motion") 
 GalleryApplication.ParityToggle = args.Contains("--parity-toggle-on") || args.Contains("--parity-toggle-motion-off") ? true
     : args.Contains("--parity-toggle-off") || GalleryApplication.ParityToggleMotion ? false : null;
 return AwAppBuilder.Create()
-    .UsePlatformDetect()
-    .UseDefaultTextEngine()
     .UseGpuRenderer(!args.Contains("--software"))
-    .UseMedia(o => o.CustomBackend = new AwAUI.Media.Win32.Win32MediaBackend())
+    .ConfigureFonts(fonts =>
+    {
+        if (!OperatingSystem.IsWindows()) GalleryPlatformFonts.AddFallback(fonts);
+    })
+    .UseMedia()
     .ConfigureHost(host =>
     {
         // Windows 11 hides scrollbars until the pointer enters the surface.
@@ -136,7 +138,7 @@ namespace AwA.FluentUI.Gallery
     /// <summary>Writes the snap layout hit-test result so the behaviour can be verified without a mouse.</summary>
     internal static class SnapDiagnostics
     {
-        public static void Write()
+        public static void Write(bool nativeFrame)
         {
             if (!OperatingSystem.IsWindows()) return;
             try
@@ -146,13 +148,13 @@ namespace AwA.FluentUI.Gallery
                 double scale = AwA.FluentUI.WindowSnapLayouts.ScaleFor(window);
                 var rect = AwA.FluentUI.WindowSnapLayouts.ComputeMaximizeRect(width, 48, scale);
                 int hit = AwA.FluentUI.WindowSnapLayouts.HitTest(window, (rect.Left + rect.Right) / 2, rect.Bottom / 2);
-                // The other caption buttons must keep hit-testing as client area so the app receives clicks.
+                // AwAUI forwards native caption button messages back to the declared controls.
                 int minHit = AwA.FluentUI.WindowSnapLayouts.HitTest(window, rect.Left - 46, rect.Bottom / 2);
                 int closeHit = AwA.FluentUI.WindowSnapLayouts.HitTest(window, rect.Right + 46, rect.Bottom / 2);
                 var text = $"hwnd=0x{window:X} styles={AwA.FluentUI.WindowSnapLayouts.DescribeStyles(window)} clientWidth={width} scale={scale:0.##} backdrop={AwA.FluentUI.WindowSnapLayouts.HasBackdrop(window)} " +
                     $"maxRect=[{rect.Left},{rect.Top},{rect.Right},{rect.Bottom}] hitTest={hit} " +
                     $"expected={AwA.FluentUI.WindowSnapLayouts.MaxButtonHitTest} attached={AwA.FluentUI.WindowSnapLayouts.IsAttached} " +
-                    $"minimizeHit={minHit} closeHit={closeHit} (both should be 1 = HTCLIENT) " +
+                    $"minimizeHit={minHit} closeHit={closeHit} frame={(nativeFrame ? "native" : "legacy")} " +
                     AwA.FluentUI.WindowSnapLayouts.DescribeClientArea(window) +
                     $" msgs={AwA.FluentUI.WindowSnapLayouts.MessageCount} nccalc={AwA.FluentUI.WindowSnapLayouts.NcCalcCount}";
                 System.IO.File.WriteAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "snap-diagnostics.txt"), text);
@@ -856,30 +858,80 @@ namespace AwA.FluentUI.Gallery
                 desktop.MainWindow = CreateToggleFixture(isOn);
                 return;
             }
-            var view = new GalleryView();
+            static AwAUI.Platform.WindowBackdrop ToPlatformBackdrop(GalleryMaterial material) => material switch
+            {
+                GalleryMaterial.Mica => AwAUI.Platform.WindowBackdrop.Mica,
+                GalleryMaterial.MicaAlt => AwAUI.Platform.WindowBackdrop.MicaAlt,
+                GalleryMaterial.Acrylic => AwAUI.Platform.WindowBackdrop.Acrylic,
+                _ => AwAUI.Platform.WindowBackdrop.None
+            };
+
+            string[] launchArguments = Environment.GetCommandLineArgs();
+            bool systemCaptionInput = false;
+#if AWAUI_GALLERY_APPWINDOW
+            systemCaptionInput = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621) &&
+                !launchArguments.Contains("--software");
+            if (systemCaptionInput) NativeGalleryFrame.InitializeThread();
+#endif
+            bool windows = OperatingSystem.IsWindows();
+            bool nativeFrame = !windows || systemCaptionInput || launchArguments.Contains("--native-window");
+            var view = new GalleryView
+            {
+                UsePlatformChrome = nativeFrame,
+                SystemCaptionInput = systemCaptionInput,
+                ShowWindowCaptionButtons = windows
+            };
+            var preferencesPath = GalleryPreferencesStore.DesktopPath;
+            // Fixture only: installed Gallery capture viewport at 192 DPI. Do not touch normal preferences.
+            bool paritySettings = launchArguments.Contains("--parity-shell-settings");
+            bool parityShell = paritySettings || launchArguments.Contains("--parity-shell-compact");
+            var preferences = parityShell ? GalleryPreferences.Default : GalleryPreferencesStore.Read(preferencesPath);
+            bool allowMaterials = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621) &&
+                !Environment.GetCommandLineArgs().Contains("--software");
             var window = new Window(new WindowOptions
             {
                 Title = AcceptanceTaskbarCaption ?? "AwA.FluentUI Gallery",
-                Size = new Size(1280, 860),
+                // Start with an alpha-capable swapchain so switching back from Solid is supported.
+                TransparentBackground = allowMaterials,
+                Backdrop = allowMaterials ? ToPlatformBackdrop(preferences.Material) : AwAUI.Platform.WindowBackdrop.None,
+                Size = parityShell ? new Size(840, 501) : new Size(1280, 860),
                 // Below ~900px the 320px navigation pane and the card grid stop being usable.
                 MinWidth = 440,
                 MinHeight = 400,
-                // Borderless: the shell draws its own 48px title bar, caption buttons and resize grips.
-                Decorations = WindowDecorations.None,
+                // Windows owns the extended frame, resizing, drag and Snap. The app supplies title content.
+                Decorations = !windows || systemCaptionInput ? WindowDecorations.System :
+                    nativeFrame ? WindowDecorations.ExtendClientArea : WindowDecorations.None,
                 // 无边框窗口也要参与 Windows 11 的贴靠布局（悬停最大化按钮的布局选择器）。
 #if AWAUI_LOCAL_SNAP_LAYOUTS
                 // The pinned NuGet release lacks this option; FluentWindowShell handles its hit-testing.
                 EnableSnapLayouts = true,
 #endif
             }) { Content = view };
-            // The library owns the window chrome: DWM material, title bar, resize grips and theme following.
-            window.UseFluentChrome();
+            view.ConfigureSettings(preferences,
+                allowMaterials ? material =>
+                {
+                    var desired = ToPlatformBackdrop(material);
+                    window.Backdrop = desired;
+                    if (window.Backdrop == desired) return true;
+                    window.Backdrop = AwAUI.Platform.WindowBackdrop.None;
+                    return false;
+                } : null,
+                parityShell ? null : next => GalleryPreferencesStore.Save(preferencesPath,
+                    allowMaterials ? next : next with { Material = preferences.Material }));
+            if (paritySettings) view.OpenSettingsForParityCapture();
+#if AWAUI_GALLERY_APPWINDOW
+            if (systemCaptionInput) window.Opened += NativeGalleryFrame.Attach;
+#endif
+            window.Opened += _ => view.RefreshWindowMaterial();
             window.Activated += _ => view.RefreshAppearance();
             // Diagnostic: confirm the borderless window reports its maximize button to Windows, which is
             // what makes the snap layout flyout actually snap. Written next to the app for inspection.
-            window.Opened += _ => Task.Delay(800).ContinueWith(_ => SnapDiagnostics.Write());
-            window.Opened += _ => Task.Delay(4000).ContinueWith(_ =>
-                MemoryReport.Write(System.IO.Path.Combine(AppContext.BaseDirectory, "memory-report.txt")));
+            if (windows)
+            {
+                window.Opened += _ => Task.Delay(800).ContinueWith(_ => SnapDiagnostics.Write(nativeFrame));
+                window.Opened += _ => Task.Delay(4000).ContinueWith(_ =>
+                    MemoryReport.Write(System.IO.Path.Combine(AppContext.BaseDirectory, "memory-report.txt")));
+            }
             desktop.MainWindow = window;
         }
     }

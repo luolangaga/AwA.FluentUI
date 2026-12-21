@@ -53,16 +53,65 @@ public sealed class GalleryShellTests
         }
     }
 
-    static Harness Create()
+    static Harness Create(GalleryView? view = null, int width = 1280, int height = 860, bool reduceMotion = false)
     {
         var platform = new HeadlessPlatform();
-        var window = platform.CreateWindow(new WindowOptions { Size = new Size(1280, 860) });
+        var window = platform.CreateWindow(new WindowOptions { Size = new Size(width, height) });
         var host = new UIHost(window, new SoftwareRenderBackend(),
             new DefaultTextEngine(SystemFonts.CreateCollection()), platform.Dispatcher);
         host.UseFluentUI();
-        host.Mount(new Gallery.GalleryView());
+        if (reduceMotion) host.Pipeline.SetPrefersReducedMotion(true);
+        host.Mount(view ?? new GalleryView());
         host.RunFrame();
         return new Harness(host);
+    }
+
+    [Fact]
+    public void NarrowShellOpensNavigationOverContentWithoutMovingThePage()
+    {
+        using var ctx = Create(width: 840, height: 501, reduceMotion: true);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal(48, ctx.ByClass("gal-rail")!.GetBoundingRect().Width, 1);
+        var left = ctx.ByClass("gal-surface")!.GetBoundingRect().X;
+
+        ctx.Host.Root.Input.Click(ctx.ByLabel("展开导航")!);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var overlay = ctx.ByClass("gal-rail-float");
+        Assert.NotNull(overlay);
+        Assert.Equal(320, overlay!.GetBoundingRect().Width, 1);
+        Assert.Equal(left, ctx.ByClass("gal-surface")!.GetBoundingRect().X, 1);
+
+        ctx.Host.Root.Input.Click(ctx.ByClass("gal-rail-dismiss")!);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Null(ctx.ByClass("gal-rail-float"));
+        Assert.Equal(48, ctx.ByClass("gal-rail")!.GetBoundingRect().Width, 1);
+    }
+
+    [Fact]
+    public void QuickStartButtonAndEntryTileOpenTheSameInGalleryGuide()
+    {
+        using var ctx = Create();
+        var callToAction = ctx.ByClass("gal-hero-cta");
+        Assert.NotNull(callToAction);
+        ctx.Host.Root.Input.Click(callToAction!);
+        ctx.Host.RunFrame();
+        Assert.Equal("快速开始", ctx.TextOf("gal-title"));
+        var back = ctx.ByLabel("返回")!;
+        var pane = ctx.ByLabel("收起导航")!;
+        Assert.True(back.GetBoundingClientRect().X < pane.GetBoundingClientRect().X);
+        Assert.Equal(2, ctx.AllByClass("gal-quick-route").Count);
+        Assert.Null(ctx.ByClass("gal-quick-track"));
+
+        ctx.Host.Root.Input.Click(ctx.ByLabel("返回")!);
+        ctx.Host.RunFrame();
+        Assert.NotNull(ctx.ByClass("gal-hero-cta"));
+        ctx.Host.Root.Input.Click(ctx.AllByClass("gal-tile")[0]);
+        ctx.Host.RunFrame();
+        Assert.Equal("快速开始", ctx.TextOf("gal-title"));
+
+        ctx.Host.Root.Input.Click(ctx.ByLabel("手写接入 NuGet")!);
+        ctx.Host.RunFrame();
+        Assert.NotNull(ctx.ByClass("gal-quick-manual"));
     }
 
     [Fact]
@@ -95,7 +144,7 @@ public sealed class GalleryShellTests
         ctx.Host.Root.Input.Click(back!);
         ctx.Host.RunFrame();
 
-        Assert.Null(ctx.ByClass("gal-example"));
+        Assert.DoesNotContain("gal-example", GalleryLayoutTests.ActiveClasses(ctx.ByClass("fw-page-current")!));
         Assert.NotNull(ctx.ByClass("gal-hero-title"));
     }
 
@@ -140,24 +189,124 @@ public sealed class GalleryShellTests
     public void SettingsThemeChoicesSwitchTheRootVariant()
     {
         using var ctx = Create();
-        var settings = ctx.AllByClass("gal-nav").Last();
-        ctx.Host.Root.Input.Click(settings);
-        ctx.Host.RunFrame();
+        OpenSettings(ctx);
+        Assert.Equal("设置", ctx.TextOf("gal-title"));
+        Assert.Equal(4, ctx.AllByClass("gal-settings-card").Count);
+        Assert.True(ctx.ByLabel("窗口材质")?.IsDisabled);
+        Assert.Null(ctx.ByClass("gal-native-material"));
 
-        var dark = ctx.AllByClass("gal-pill").First(e => e.TextContent.Contains("深色"));
-        ctx.Host.Root.Input.Click(dark);
-        ctx.Host.RunFrame();
+        PickSetting(ctx, "应用主题", "深色");
         Assert.Equal("dark", ctx.Root.GetAttributeOverride("data-theme"));
-
-        var highContrast = ctx.AllByClass("gal-pill").First(e => e.TextContent.Contains("高对比度"));
-        ctx.Host.Root.Input.Click(highContrast);
-        ctx.Host.RunFrame();
+        PickSetting(ctx, "应用主题", "高对比度");
         Assert.Equal("high-contrast", ctx.Root.GetAttributeOverride("data-theme"));
-
-        var light = ctx.AllByClass("gal-pill").First(e => e.TextContent.Contains("浅色"));
-        ctx.Host.Root.Input.Click(light);
-        ctx.Host.RunFrame();
+        PickSetting(ctx, "应用主题", "浅色");
         Assert.Equal("light", ctx.Root.GetAttributeOverride("data-theme"));
+    }
+
+    [Fact]
+    public void SettingsMaterialSelectionUsesNativeCapabilityAndHighContrastForcesSolid()
+    {
+        var applied = new List<GalleryMaterial>();
+        var saved = new List<GalleryPreferences>();
+        var view = new GalleryView();
+        view.ConfigureSettings(new(AwAUI.Themes.Fluent.FluentThemeVariant.Light, GalleryMaterial.Mica),
+            material => { applied.Add(material); return material != GalleryMaterial.Acrylic; }, saved.Add);
+        using var ctx = Create(view);
+        OpenSettings(ctx);
+        Assert.NotNull(ctx.ByClass("gal-native-material"));
+
+        PickSetting(ctx, "窗口材质", "云母变体（Mica Alt）");
+        Assert.Equal(GalleryMaterial.MicaAlt, applied.Last());
+        Assert.Equal(GalleryMaterial.MicaAlt, saved.Last().Material);
+        Assert.NotNull(ctx.ByClass("gal-native-material"));
+
+        PickSetting(ctx, "窗口材质", "桌面亚克力");
+        Assert.Equal(GalleryMaterial.Acrylic, applied.Last());
+        Assert.Null(ctx.ByClass("gal-native-material"));
+        Assert.Contains("系统未能应用", ctx.ByClass("gal-settings-list")!.TextContent);
+
+        PickSetting(ctx, "窗口材质", "云母（Mica）");
+        PickSetting(ctx, "应用主题", "高对比度");
+        Assert.Equal(GalleryMaterial.Solid, applied.Last());
+        Assert.Equal(GalleryMaterial.Mica, saved.Last().Material);
+        Assert.Null(ctx.ByClass("gal-native-material"));
+
+        PickSetting(ctx, "应用主题", "浅色");
+        Assert.Equal(GalleryMaterial.Mica, applied.Last());
+        Assert.NotNull(ctx.ByClass("gal-native-material"));
+
+        PickSetting(ctx, "窗口材质", "纯色");
+        Assert.Equal(GalleryMaterial.Solid, applied.Last());
+        Assert.Null(ctx.ByClass("gal-native-material"));
+    }
+
+    [Theory]
+    [InlineData(1280, 860, 310, 1220)]
+    [InlineData(840, 501, 42, 790)]
+    public void TitleAndDockedRailShareOneBackdropWithoutUnmaskingNativeCaptions(
+        int width, int height, int railX, int contentX)
+    {
+        var view = new GalleryView();
+        view.ConfigureSettings(new(AwAUI.Themes.Fluent.FluentThemeVariant.Light, GalleryMaterial.Mica),
+            _ => true, null);
+        using var ctx = Create(view, width, height, reduceMotion: true);
+        // Match desktop composition's transparent clear without requiring DWM in this test.
+        ctx.Host.ClearColor = Color.Transparent;
+        ctx.Host.Pipeline.SetPrefersReducedMotion(true);
+        ctx.Host.RunFrame();
+        OpenSettings(ctx);
+        Assert.NotNull(ctx.ByClass("gal-native-material"));
+        Assert.Equal(0, Alpha(railX, 4)); // The title and rail expose the same DWM backdrop.
+        if (ctx.ByClass("fwtb-captions") is not null)
+            Assert.Equal(255, Alpha(width - 8, 4)); // Headless Gallery can omit the native caption lane.
+        Assert.Equal(0, Alpha(railX, 60)); // Both wide and closed compact rails expose the backdrop.
+        Assert.InRange(Alpha(contentX, 72), 120, 136); // WinUI's 50% Light content layer.
+        PickSetting(ctx, "窗口材质", "纯色");
+        Assert.Equal(255, Alpha(railX, 4));
+        Assert.Equal(255, Alpha(railX, 60));
+        Assert.Equal(255, Alpha(contentX, 72));
+        using (var snapshot = ctx.Host.CaptureSnapshot())
+            Assert.Equal(snapshot!.GetRow(4).Slice(railX * 4, 4).ToArray(), snapshot.GetRow(60).Slice(railX * 4, 4).ToArray());
+
+        int Alpha(int x, int y)
+        {
+            using var snapshot = ctx.Host.CaptureSnapshot();
+            Assert.NotNull(snapshot);
+            return snapshot!.GetRow(y)[x * 4 + 3];
+        }
+    }
+
+    [Fact]
+    public void GalleryAppearancePreferencesPersistAndRejectInvalidValues()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"awa-gallery-preferences-{Guid.NewGuid():N}.txt");
+        try
+        {
+            Assert.Equal(GalleryPreferences.Default, GalleryPreferencesStore.Read(path));
+            var selected = new GalleryPreferences(AwAUI.Themes.Fluent.FluentThemeVariant.Dark, GalleryMaterial.Acrylic);
+            GalleryPreferencesStore.Save(path, selected);
+            Assert.Equal(selected, GalleryPreferencesStore.Read(path));
+            File.WriteAllLines(path, ["unrecognized", "99"]);
+            Assert.Equal(GalleryPreferences.Default, GalleryPreferencesStore.Read(path));
+        }
+        finally { File.Delete(path); }
+    }
+
+    static void OpenSettings(Harness ctx)
+    {
+        ctx.Host.Root.Input.Click(ctx.AllByClass("gal-nav").Last());
+        ctx.Host.RunFrame();
+    }
+
+    static void PickSetting(Harness ctx, string label, string option)
+    {
+        var trigger = ctx.ByLabel(label);
+        Assert.NotNull(trigger);
+        ctx.Host.Root.Input.Click(trigger!);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var row = Assert.Single(ctx.AllByClass("aw-combobox-item"), e => e.TextContent == option);
+        ctx.Host.Root.Input.Click(row);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
     }
 
     [Fact]
@@ -174,7 +323,7 @@ public sealed class GalleryShellTests
         Assert.NotNull(clear);
         ctx.Host.Root.Input.Click(clear!);
         ctx.Host.RunFrame();
-        Assert.Null(ctx.ByClass("gal-example"));
+        Assert.DoesNotContain("gal-example", GalleryLayoutTests.ActiveClasses(ctx.ByClass("fw-page-current")!));
     }
 
     [Fact]

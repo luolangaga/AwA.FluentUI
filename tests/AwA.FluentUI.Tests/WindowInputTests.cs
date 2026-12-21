@@ -77,7 +77,7 @@ public sealed class WindowInputTests
         var caption = ctx.ByClass("fwtb-captions")!.GetBoundingClientRect();
         var close = ctx.ByClass("fwtb-close")!;
         Assert.Equal(bar.Right, caption.Right, .5);
-        Assert.Equal(138, caption.Width, .5);
+        Assert.Equal(144, caption.Width, .5);
         Assert.Equal(bar.Right, close.GetBoundingClientRect().Right, .5);
         ctx.Host.Root.Input.Click(close);
         Assert.Equal(1, actions.Closes);

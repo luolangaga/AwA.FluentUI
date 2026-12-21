@@ -71,7 +71,7 @@ public sealed class GalleryVerificationStatusTests
     private static IEnumerable<Element> Walk(Element root)
     {
         yield return root;
-        foreach (var child in root.Children)
+        foreach (var child in root.Children.Where(e => e.GetAttribute("aria-hidden") != "true"))
             foreach (var descendant in Walk(child))
                 yield return descendant;
     }

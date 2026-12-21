@@ -102,10 +102,10 @@ public sealed class GalleryGeometryTests
 
         var captions = ctx.ByClass("fwtb-captions");
         Assert.NotNull(captions);
-        Assert.Equal(138, captions!.GetBoundingRect().Width, 0.5);
+        Assert.Equal(144, captions!.GetBoundingRect().Width, 0.5);
         foreach (var button in captions.Children)
         {
-            Assert.Equal(46, button.GetBoundingRect().Width, 0.5);
+            Assert.Equal(48, button.GetBoundingRect().Width, 0.5);
             Assert.Equal(48, button.GetBoundingRect().Height, 0.5);
         }
     }
@@ -148,6 +148,25 @@ public sealed class GalleryGeometryTests
         Assert.True(accent.B > 0.5f && accent.B > accent.R, $"pill pixel is {Hex(accent)}");
         Assert.NotEqual(Hex(accent), Hex(ctx.Pixel((int)pb.X - 1, mid)));
         Assert.NotEqual(Hex(accent), Hex(ctx.Pixel((int)pb.X + 4, mid)));
+    }
+
+    [Fact]
+    public void SearchFocusPaintsASharedAccentUnderlineWithoutAnOuterRing()
+    {
+        using var ctx = Create(FluentThemeVariant.Light);
+        var search = ctx.ByClass("gal-search")!;
+        var field = search.Children.Single(e => e.GetAttribute("part") == "input");
+        var rect = search.GetBoundingRect();
+        int x = (int)(rect.X + rect.Width - 24);
+        int top = (int)rect.Y - 2;
+        var outside = ctx.Pixel(x, top);
+        field.Focus();
+        ctx.Host.RunFrame();
+        Assert.True(field.IsFocused);
+        Assert.Equal(Hex(outside), Hex(ctx.Pixel(x, top)));
+        var underline = ctx.Pixel(x, (int)(rect.Y + rect.Height) - 1);
+        Assert.True(underline.B > underline.R + .25f, $"focused underline is {Hex(underline)}");
+        Assert.Equal(rect, search.GetBoundingRect());
     }
 
     [Fact]

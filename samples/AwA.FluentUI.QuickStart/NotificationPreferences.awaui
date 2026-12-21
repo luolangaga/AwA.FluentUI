@@ -1,0 +1,52 @@
+@using AwA.FluentUI
+@namespace AwA.FluentUI.QuickStart
+
+<StackPanel Spacing="12">
+    <SettingsCard Header="@("桌面通知")" Description="控制此示例中的通知偏好">
+        <ToggleSwitch id="quickstart-notifications"
+                      AriaLabel="桌面通知"
+                      OnContent=""
+                      OffContent=""
+                      IsOn="@_draft.Value"
+                      IsOnChanged="v => _draft.Value = v" />
+    </SettingsCard>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <Button id="quickstart-apply"
+                Content="@("保存")"
+                IsAccent="true"
+                IsEnabled="@Dirty"
+                @onclick="Save" />
+        <Button id="quickstart-revert"
+                Content="@("撤销更改")"
+                IsEnabled="@Dirty"
+                @onclick="Revert" />
+    </div>
+    <TextBlock id="quickstart-status"
+               aria-live="polite"
+               Style="white-space:normal"
+               Text="@StatusText" />
+</StackPanel>
+
+@code {
+    readonly State<bool> _draft = new(true);
+    readonly State<bool> _applied = new(true);
+    readonly State<string> _feedback = new("");
+
+    bool Dirty => _draft.Value != _applied.Value;
+    string Current => _applied.Value ? "开启" : "关闭";
+    string StatusText => Dirty ? $"有未保存的更改。当前生效：{Current}。"
+        : _feedback.Value.Length == 0 ? $"当前生效：{Current}。"
+        : $"{_feedback.Value}。当前生效：{Current}。";
+
+    void Save()
+    {
+        _applied.Value = _draft.Value;
+        _feedback.Value = "已保存";
+    }
+
+    void Revert()
+    {
+        _draft.Value = _applied.Value;
+        _feedback.Value = "已撤销更改";
+    }
+}

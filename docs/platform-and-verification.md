@@ -8,7 +8,7 @@
 | `src/AwA.FluentUI.Avalonia/` | Avalonia 库：原生 Control、StyledProperty、模板、主题和平台服务 |
 | `samples/AwA.FluentUI.Gallery/` | 原 Gallery 的共享页面与素材，不是桌面启动项目 |
 | `samples/AwA.FluentUI.Gallery.Desktop/` | 原 Gallery 的 Windows 桌面入口 |
-| `samples/AwA.FluentUI.Gallery.Browser/` 和 `samples/AwA.FluentUI.Docs/` | 原渲染栈的浏览器 Gallery、文档站，独立 WebAssembly 入口 |
+| [浏览器 Gallery](../samples/AwA.FluentUI.Gallery.Browser/) | 原渲染栈的 WebAssembly 入口，包含同一套快速开始教程 |
 | `samples/AwA.FluentUI.Avalonia.Gallery/` | Avalonia 示例和 Windows 诊断入口，部分示例需要目标平台服务 |
 | `tests/` 与 `tools/` | 两套各自的测试、逐像素／时间序列比较、验收脚本与记录 |
 
@@ -32,11 +32,22 @@ dotnet test tests/AwA.FluentUI.Avalonia.Tests -c Release
 
 ```powershell
 dotnet workload install wasm-tools
-dotnet publish samples/AwA.FluentUI.Docs -c Release -o artifacts/docs-web
-node tools/serve.mjs artifacts/docs-web/wwwroot 5178
 ```
 
 最后一行需要 Node.js，只用来提供本地静态文件。浏览器打开 `http://127.0.0.1:5178/`。正常源码构建使用 NuGet 的 AwAUI；开发者可有意用 `UseLocalAwAUI=true` 走 `.refs/AwAUI` 活动源码，但它不是普通安装要求。不要把源码模式测试当成包模式结果。
+
+### 发布浏览器 Gallery
+
+正式预览用 WebAssembly AOT 构建，滚动时减少解释执行的开销，不降低画布的原生像素密度。安装对应 .NET 10 SDK 的 `wasm-tools` 后，从仓库根目录运行：
+
+```powershell
+./tools/publish-gallery-web.ps1 -OutputDirectory artifacts/gallery-web
+node tools/serve.mjs artifacts/gallery-web/wwwroot 5178
+```
+
+同一机器装了多份 SDK 时，可用 `-SdkVersion` 指定已装好 `wasm-tools` 的 .NET 10 SDK。只想快速打包做基线对比时，可用 `-Interpreter`，不建议把该构建当作正式的流畅预览。发布到静态站点时上传完整的 `wwwroot`（含 `.nojekyll`、`_framework` 和 `_content` 如存在），并在支持的站点上启用 Brotli 或 gzip。AOT 首次下载更大，已缓存的版本仍可直接复用指纹资源。
+
+
 
 ## 目前支持到哪里
 

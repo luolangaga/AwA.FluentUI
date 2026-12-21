@@ -4,11 +4,24 @@ namespace AwA.FluentUI.Gallery;
 
 internal static class GalleryArt
 {
+    const string ArtPrefix = "AwA.Gallery.Art/";
+    static readonly System.Reflection.Assembly Assembly = typeof(GalleryArt).Assembly;
+    static readonly Dictionary<string, string> EmbeddedPictures = Assembly.GetManifestResourceNames()
+        .Where(name => name.StartsWith(ArtPrefix, StringComparison.Ordinal) && name.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(name => Path.GetFileNameWithoutExtension(name), StringComparer.OrdinalIgnoreCase);
+
+    internal static Stream? OpenBrowserAsset(string uri) => uri.StartsWith(ArtPrefix, StringComparison.Ordinal)
+        ? Assembly.GetManifestResourceStream(uri)
+        : null;
+
+    static bool _preferEmbedded;
+    internal static void UseEmbeddedArtwork() => _preferEmbedded = true;
+
+    static bool UseEmbedded => OperatingSystem.IsBrowser() || _preferEmbedded;
+    static string Asset(string name) => UseEmbedded ? ArtPrefix + name : Path.Combine(Assets, name);
     static readonly string Assets = Path.Combine(AppContext.BaseDirectory, "Shell", "Assets");
     static readonly string Controls = Path.Combine(Assets, "ControlImages");
-    // WebAssembly has no file system: the index is built when the assets are reachable, otherwise the
-    // gallery falls back to its glyph placeholders instead of failing during type initialisation.
-    static readonly Dictionary<string, string> Pictures = IndexPictures();
+    static readonly Lazy<Dictionary<string, string>> FilePictures = new(IndexPictures);
 
     static Dictionary<string, string> IndexPictures()
     {
@@ -24,6 +37,10 @@ internal static class GalleryArt
         }
     }
 
+
+    internal static string AppIconUri => Asset("AppIcon-192.png");
+    internal static UI.ImageSource AppIconSource => Source(AppIconUri);
+
     // Image sources are cached per path: AwAUI caches decoded pixels per source instance, so creating a
     // fresh ImageSource on every rebuild re-decodes the artwork (full-size homepage art costs several MB each).
     static readonly Dictionary<string, UI.ImageSource> Sources = new(StringComparer.OrdinalIgnoreCase);
@@ -33,15 +50,17 @@ internal static class GalleryArt
         lock (Sources)
         {
             if (!Sources.TryGetValue(path, out var source))
-                Sources[path] = source = UI.ImageSource.FromFile(path);
+                Sources[path] = source = UI.ImageSource.FromUri(path);
             return source;
         }
     }
 
-    public static UI.Image Logo(int size) => Picture(Path.Combine(Assets, "AppIcon-192.png"), size);
+    internal static UI.ImageSource MaterialSource(string path) => Source(path);
+
+    public static UI.Image Logo(int size) => Picture(AppIconUri, size);
     public static UI.Image Banner(bool dark) => new()
     {
-        Source = Source(Path.Combine(Assets, dark ? "TubaHome-hero-dark.jpg" : "TubaHome-hero-light.jpg")),
+        Source = Source(Asset(dark ? "TubaHome-hero-dark.jpg" : "TubaHome-hero-light.jpg")),
         Class = dark ? "gal-hero-art gal-hero-art-dark" : "gal-hero-art gal-hero-art-light", Alt = ""
     };
 
@@ -55,9 +74,10 @@ internal static class GalleryArt
     {
         // Match WinUI Gallery: each control shows its own artwork, and anything without artwork
         // falls back to the shared Placeholder illustration instead of a monochrome glyph.
-        if (Pictures.TryGetValue(Alias(entry.Name), out var path)) return Picture(path, size);
-        if (Pictures.TryGetValue(entry.Name, out path)) return Picture(path, size);
-        if (Pictures.TryGetValue("Placeholder", out path)) return Picture(path, size);
+        var pictures = UseEmbedded ? EmbeddedPictures : FilePictures.Value;
+        if (pictures.TryGetValue(Alias(entry.Name), out var path)) return Picture(path, size);
+        if (pictures.TryGetValue(entry.Name, out path)) return Picture(path, size);
+        if (pictures.TryGetValue("Placeholder", out path)) return Picture(path, size);
         return new UI.Div { Class = "gal-category-art", Children = [Symbol(CategoryGlyph(entry.Category))] };
     }
 

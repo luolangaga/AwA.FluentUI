@@ -7,7 +7,6 @@ namespace AwA.FluentUI.Gallery;
 
 internal static class VisualExamples
 {
-    static readonly string Icon = System.IO.Path.Combine(AppContext.BaseDirectory, "Shell", "Assets", "AppIcon-192.png");
     static Div Row(params Node[] nodes) => new() { Style = "display:flex;align-items:center;gap:18px;flex-wrap:wrap;", Children = [..nodes] };
 
     public static IEnumerable<GalleryEntry> All()
@@ -16,12 +15,12 @@ internal static class VisualExamples
         yield return new("图标", "SymbolIcon", "选择系统符号。将指针停在图标上可查看名称。", () => Row(Enum.GetNames<Symbol>().Select(name => new AwAUI.Controls.ToolTip { Key=name, Content=name, Children=[new Div { Children=[new SymbolIcon(Enum.Parse<Symbol>(name)) {AriaLabel=name}] }] } as Node).ToArray()), "new SymbolIcon(Symbol.Accept)");
         yield return new("图标", "PathIcon", "缩放矢量路径，图形颜色跟随主题。", () => new PathIcon("M2 12L9 19L22 5L20 3L9 15L4 10Z"){Size=44,Foreground="var(--aw-accent)"}, "new PathIcon(\"M2 12L9 19L22 5L20 3L9 15L4 10Z\") { Size = 44 }");
         yield return new("图标", "IconSourceElement", "从可复用的图标源创建独立的原生节点。", () => Row(new IconSourceElement(new SymbolIconSource(Symbol.Calendar)), new IconSourceElement(new FontIconSource("\uE8D4"))), "new IconSourceElement(new SymbolIconSource(Symbol.Calendar))");
-        yield return new("图标", "BitmapIcon", "比较单色与原始颜色。", () => Row(new BitmapIcon(ImageSource.FromFile(Icon)){Size=48},new BitmapIcon(ImageSource.FromFile(Icon)){Size=48,ShowAsMonochrome=false}), "new BitmapIcon(ImageSource.FromFile(\"icon.png\")) { Size = 48 }");
-        yield return new("图标", "ImageIcon", "保留图像颜色的图标。", () => new ImageIcon(ImageSource.FromFile(Icon)){Size=48}, "new ImageIcon(ImageSource.FromFile(\"icon.png\"))");
-        yield return new("媒体", "Image", "适应容器并保留图像宽高比。", () => new Image(ImageSource.FromFile(Icon)){Width=100,Alt="Gallery"}, "new Image(ImageSource.FromFile(\"image.png\")) { Width = 100 }");
-        yield return new("媒体", "BitmapImage", "从本地图片创建可复用的位图源。", () => new Image(new BitmapImage(Icon)){Width=80,Alt="Gallery"}, "new Image(new BitmapImage(\"image.png\"))");
+        yield return new("图标", "BitmapIcon", "比较单色与原始颜色。", () => Row(new BitmapIcon(GalleryArt.AppIconSource){Size=48},new BitmapIcon(GalleryArt.AppIconSource){Size=48,ShowAsMonochrome=false}), "new BitmapIcon(ImageSource.FromFile(\"icon.png\")) { Size = 48 }");
+        yield return new("图标", "ImageIcon", "保留图像颜色的图标。", () => new ImageIcon(GalleryArt.AppIconSource){Size=48}, "new ImageIcon(ImageSource.FromFile(\"icon.png\"))");
+        yield return new("媒体", "Image", "适应容器并保留图像宽高比。", () => new Image(GalleryArt.AppIconSource){Width=100,Alt="Gallery"}, "new Image(ImageSource.FromFile(\"image.png\")) { Width = 100 }");
+        yield return new("媒体", "BitmapImage", "从资源创建可复用的位图源。", () => new Image(new BitmapImage(GalleryArt.AppIconUri)){Width=80,Alt="Gallery"}, "new Image(new BitmapImage(\"image.png\"))");
         yield return new("媒体", "SvgImageSource", "从矢量图像源加载并缩放图形。", () => new Image(new SvgImageSource("data:image/svg+xml;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><circle cx='48' cy='48' r='40' fill='#0078d4'/><path stroke='white' fill='none' stroke-width='6' d='M25 48 L42 65 L70 32'/></svg>")))) {Width=96,Alt="已完成"}, "new Image(new SvgImageSource(\"check.svg\"))");
-        yield return new("媒体", "PersonPicture", "头像、姓名首字母、群组与未读数。", () => Row(new PersonPicture("Ada Lovelace"),new PersonPicture("徐") {BadgeNumber=3}, new PersonPicture{IsGroup=true},new PersonPicture{ProfilePicture=ImageSource.FromFile(Icon)}), "new PersonPicture(\"Ada Lovelace\") { BadgeNumber = 3 }");
+        yield return new("媒体", "PersonPicture", "头像、姓名首字母、群组与未读数。", () => Row(new PersonPicture("Ada Lovelace"),new PersonPicture("徐") {BadgeNumber=3}, new PersonPicture{IsGroup=true},new PersonPicture{ProfilePicture=GalleryArt.AppIconSource}), "new PersonPicture(\"Ada Lovelace\") { BadgeNumber = 3 }");
         yield return new("动画", "AnimatedIcon", "悬停、按下或单击按钮，观察每种图标的不同状态。", () => Row(Enum.GetValues<Source>().Where(s=>s!=Source.LottieLogo1).Select(Trigger).ToArray()), "var icon = new AnimatedIcon(AnimatedVisualSource.AnimatedSettingsVisualSource);\nicon.SetState(\"PointerOver\");");
         yield return new("动画", "AnimatedVisualPlayer", "播放、暂停、继续或倒放 Gallery 的矢量动画。", Player, "new AnimatedVisualPlayer { AutoPlay = true, IsLooping = true }");
         yield return new("动画", "CopyFeedbackIcon", "单击图标播放复制完成的确认动效。", () => Trigger(Source.AnimatedCopyVisualSource), "var icon = new CopyFeedbackIcon();\nicon.ShowCopied();");

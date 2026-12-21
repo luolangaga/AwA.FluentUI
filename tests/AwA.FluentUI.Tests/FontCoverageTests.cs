@@ -3,30 +3,33 @@ using Xunit;
 namespace AwA.FluentUI.Tests;
 
 /// <summary>
-/// The browser build cannot fall back to system fonts, so every CJK character the documentation uses must
+/// The browser build cannot fall back to system fonts, so every CJK character the Gallery and its shared sample use must
 /// exist in the embedded Noto Sans SC subset. Regenerate with tools/collect-chars.mjs + tools/subset-font.py.
 /// </summary>
 public sealed class FontCoverageTests
 {
     [Fact]
-    public void EmbeddedFontCoversEveryCharacterTheDocsUse()
+    public void GallerySubsetContainsTheChineseCharactersInItsSource()
     {
-        var coveragePath = Path.Combine(AppContext.BaseDirectory, "FontCoverage.txt");
-        Assert.True(File.Exists(coveragePath), "missing font coverage snapshot");
-        var covered = File.ReadAllText(coveragePath).ToHashSet();
-
         var root = FindRepositoryRoot();
-        if (root is null) return; // source checkout not available (packaged test run)
+        if (root is null) return;
 
-        var used = new HashSet<char>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "samples", "AwA.FluentUI.Docs.Core"), "*.cs")
-            .Concat(Directory.EnumerateFiles(Path.Combine(root, "samples", "AwA.FluentUI.Docs"), "*.cs")))
-            foreach (var character in File.ReadAllText(file))
-                if (character is >= '\u4e00' and <= '\u9fff') used.Add(character);
-
-        var missing = used.Where(c => !covered.Contains(c)).OrderBy(c => c).ToArray();
+        var covered = File.ReadAllText(Path.Combine(root, "samples", "AwA.FluentUI.Gallery",
+            "Shell", "Assets", "NotoSansSC-Gallery.ttf.coverage.txt")).ToHashSet();
+        string[] directories = ["samples/AwA.FluentUI.Gallery", "samples/AwA.FluentUI.Gallery.Browser", "samples/AwA.FluentUI.QuickStart", "src/AwA.FluentUI"];
+        var missing = directories
+            .SelectMany(dir => Directory.EnumerateFiles(Path.Combine(root, dir), "*.*", SearchOption.AllDirectories)
+                .Where(path => Path.GetExtension(path) is ".cs" or ".css")
+                .Where(path => !Path.GetRelativePath(Path.Combine(root, dir), path)
+                    .Split(Path.DirectorySeparatorChar).Any(part => part is "obj" or "bin" or "Assets")))
+            .SelectMany(File.ReadAllText)
+            .Where(c => c is >= '\u3400' and <= '\u4dbf' or >= '\u4e00' and <= '\u9fff')
+            .Where(c => !covered.Contains(c))
+            .Distinct()
+            .Order()
+            .ToArray();
         Assert.True(missing.Length == 0,
-            $"the font subset is missing {missing.Length} characters: {new string(missing)} — regenerate the subset");
+            $"Gallery 字库缺少 {missing.Length} 个汉字：{new string(missing)}");
     }
 
     static string? FindRepositoryRoot()

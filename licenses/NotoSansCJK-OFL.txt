@@ -1,7 +1,7 @@
 Gallery font notices
 ====================
 
-NotoSansSC-Subset.ttf: subset of Noto Sans CJK SC, copyright 2014-2021 Adobe
+NotoSansSC-Gallery.ttf: subset of Noto Sans CJK SC, copyright 2014-2021 Adobe
 (https://www.adobe.com/), with Reserved Font Name "Source" (not used as the
 subset family name). Upstream: https://github.com/notofonts/noto-cjk/tree/main/Sans .
 The subset remains under the SIL Open Font License 1.1, copied below.

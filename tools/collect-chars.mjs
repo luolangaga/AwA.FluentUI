@@ -1,14 +1,16 @@
-// Collects every character the docs site renders so the embedded font can be subset.
+// Collects source characters for the embedded browser fonts.
 // Run: node tools/collect-chars.mjs
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const roots = ['samples/AwA.FluentUI.Docs', 'samples/AwA.FluentUI.Docs.Core'];
+const roots = ["samples/AwA.FluentUI.Gallery", "samples/AwA.FluentUI.Gallery.Browser", "samples/AwA.FluentUI.QuickStart", "src/AwA.FluentUI"];
 const files = [];
 const walk = dir => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = join(dir, entry.name);
-        if (entry.isDirectory()) walk(path);
+        if (entry.isDirectory()) {
+            if (!["obj", "bin", "Assets"].includes(entry.name)) walk(path);
+        }
         else if (/\.(cs|css)$/.test(entry.name)) files.push(path);
     }
 };
@@ -27,9 +29,10 @@ for (let c = 0xff00; c <= 0xffef; c++) chars.add(String.fromCharCode(c));
 for (const file of files) {
     for (const char of readFileSync(file, 'utf8')) {
         const code = char.codePointAt(0);
-        if (code >= 0x4e00 && code <= 0x9fff) chars.add(char);
+        if ((code >= 0x3400 && code <= 0x4dbf) || (code >= 0x4e00 && code <= 0x9fff)) chars.add(char);
     }
 }
 
-writeFileSync('artifacts/docs-chars.txt', [...chars].join(''));
+mkdirSync('artifacts', { recursive: true });
+writeFileSync('artifacts/gallery-chars.txt', [...chars].sort().join(''));
 console.log(`${files.length} files, ${chars.size} characters`);

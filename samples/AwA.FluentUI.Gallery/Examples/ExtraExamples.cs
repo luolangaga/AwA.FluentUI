@@ -52,6 +52,10 @@ internal static class ExtraExamples
             { Fill = Hex("#0078d4"), Width = 96, Height = 96 }),
             "new GeometryShape(new GeometryGroup(new RectangleGeometry(rect), new EllipseGeometry(center, 24, 24)) { FillRule = FillRule.EvenOdd })");
 
+        yield return Entry("导航", "PageTransition", "页面转场预览：选择八种转场并试试前进和返回。",
+            () => new PageTransitionPreview(),
+            "var frame = new Frame(new Text(\"Page 1\"));\nframe.Navigate(new Text(\"Page 2\"), new DrillInNavigationTransitionInfo());\nframe.GoBack();");
+
         yield return Entry("导航", "SlideNavigationTransitionInfo", "介绍页与详情页之间使用滑动过渡。", TransitionDemo,
             "frame.Navigate(detail, new SlideNavigationTransitionInfo { Effect = SlideNavigationTransitionEffect.FromRight });");
 
@@ -65,7 +69,6 @@ internal static class ExtraExamples
         foreach (var entry in ThemingExamples()) yield return entry;
     }
 
-    static readonly string AppIcon = System.IO.Path.Combine(AppContext.BaseDirectory, "Shell", "Assets", "AppIcon-192.png");
 
     /// <summary>Icon sources are reusable descriptions; an IconSourceElement projects one into the tree.</summary>
     static IEnumerable<GalleryEntry> SourceExamples()
@@ -82,11 +85,11 @@ internal static class ExtraExamples
             () => new IconSourceElement(new PathIconSource("M2 12L9 19L22 5L20 3L9 15L4 10Z")),
             "new IconSourceElement(new PathIconSource(\"M2 12L9 19L22 5Z\"))");
         yield return Entry("图标", "ImageIconSource", "从图片创建图标源，保留原始颜色。",
-            () => new IconSourceElement(new ImageIconSource(ImageSource.FromFile(AppIcon))),
+            () => new IconSourceElement(new ImageIconSource(GalleryArt.AppIconSource)),
             "new IconSourceElement(new ImageIconSource(ImageSource.FromFile(\"icon.png\")))");
         yield return Entry("图标", "BitmapIconSource", "位图图标源，可切换单色显示。",
-            () => Row(new IconSourceElement(new BitmapIconSource(ImageSource.FromFile(AppIcon))),
-                new BitmapIcon(ImageSource.FromFile(AppIcon)) { ShowAsMonochrome = false }),
+            () => Row(new IconSourceElement(new BitmapIconSource(GalleryArt.AppIconSource)),
+                new BitmapIcon(GalleryArt.AppIconSource) { ShowAsMonochrome = false }),
             "new IconSourceElement(new BitmapIconSource(ImageSource.FromFile(\"icon.png\")))");
     }
 

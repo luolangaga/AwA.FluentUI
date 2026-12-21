@@ -42,6 +42,20 @@ internal sealed class GalleryHistory
         Save();
     }
 
+    public void ClearRecent()
+    {
+        if (Recent.Count == 0) return;
+        Recent.Clear();
+        Save();
+    }
+
+    public void ClearFavorites()
+    {
+        if (Favorites.Count == 0) return;
+        Favorites.Clear();
+        Save();
+    }
+
     void Save()
     {
         try

@@ -45,6 +45,12 @@ public sealed partial class FluentWindowShell : Component
     public bool ShowCaptionButtons { get; set; } = true;
     public bool ShowResizeGrips { get; set; } = true;
 
+    /// <summary>Use the host's ExtendClientArea frame, with AwAUI-native caption hit testing and resizing.
+    /// The host owns its backdrop and theme in this mode.</summary>
+    public bool UsePlatformChrome { get; set; }
+    /// <summary>Only paint the caption glyphs; the host provides native input and accessibility.</summary>
+    public bool SystemCaptionInput { get; set; }
+
     /// <summary>DWM material. <see cref="WindowBackdrop.Mica"/> matches WinUI's default window.</summary>
     public WindowBackdrop Backdrop { get; set; } = WindowBackdrop.Mica;
     public bool RoundedCorners { get; set; } = true;
@@ -82,7 +88,7 @@ public sealed partial class FluentWindowShell : Component
 
     void EnableSnapLayouts()
     {
-        if (_snapHwnd != IntPtr.Zero || _window is null || !ShowTitleBar || !ShowCaptionButtons ||
+        if (UsePlatformChrome || _snapHwnd != IntPtr.Zero || _window is null || !ShowTitleBar || !ShowCaptionButtons ||
             !OperatingSystem.IsWindows() || !FluentWindowChrome.TryGetHandle(_window, out var hwnd)) return;
         AttachSnap(hwnd);
     }
@@ -93,7 +99,7 @@ public sealed partial class FluentWindowShell : Component
         var actions = WindowActions ?? _window!.AsWindowActions();
         if (WindowSnapLayouts.Attach(hwnd, () => actions.ToggleMaximize(),
             () => WindowSnapLayouts.ComputeMaximizeRect(WindowSnapLayouts.ClientWidth(hwnd), 48,
-                WindowSnapLayouts.ScaleFor(hwnd)), () => ShowResizeGrips))
+                WindowSnapLayouts.ScaleFor(hwnd)), () => ShowResizeGrips, drawsCaptionButtons: true))
             _snapHwnd = hwnd;
     }
 
@@ -123,10 +129,12 @@ public sealed partial class FluentWindowShell : Component
     {
         if (_window is null) return;
         _appearance = SystemAppearance.Current();
+        if (UsePlatformChrome) return;
         FluentWindowChrome.TryApply(_window, new FluentWindowOptions
         {
             DarkMode = _appearance.IsDark,
             Backdrop = Backdrop,
+            ResetCaptionColors = Backdrop is WindowBackdrop.Mica or WindowBackdrop.Acrylic or WindowBackdrop.Tabbed,
             RoundedCorners = RoundedCorners,
             CaptionColor = _appearance.IsDark ? "#202020" : "#f3f3f3",
             BorderColor = _appearance.IsDark ? "#3a3a3a" : "#dadada",
@@ -150,6 +158,8 @@ public sealed partial class FluentWindowShell : Component
                 BackButtonInvoked = BackButtonInvoked,
                 WindowActions = WindowActions,
                 ShowCaptionButtons = ShowCaptionButtons,
+                UsePlatformChrome = UsePlatformChrome,
+                SystemCaptionInput = SystemCaptionInput,
                 IsActive = _window?.IsActive ?? true,
                 Background = TitleBarBackground ?? "transparent",
             });
@@ -159,7 +169,7 @@ public sealed partial class FluentWindowShell : Component
             Children = Pane is null ? [new Div { Class = "fwshell-content", Children = Content is null ? [] : [Content] }]
                 : [Pane, new Div { Class = "fwshell-content", Children = Content is null ? [] : [Content] }]
         });
-        if (ShowResizeGrips) nodes.Add(new WindowResizeGrips { WindowActions = WindowActions });
+        if (ShowResizeGrips && !UsePlatformChrome) nodes.Add(new WindowResizeGrips { WindowActions = WindowActions });
         return new Div { Class = "fwshell", Children = nodes };
     }
 }

@@ -19,6 +19,7 @@ public sealed record FluentWindowOptions
     public bool DarkMode { get; init; }
     public WindowBackdrop Backdrop { get; init; } = WindowBackdrop.Mica;
     public string? CaptionColor { get; init; }
+    internal bool ResetCaptionColors { get; init; }
     public string? BorderColor { get; init; }
     public string? TextColor { get; init; }
     public bool RoundedCorners { get; init; } = true;
@@ -43,6 +44,7 @@ public static class FluentWindowChrome
     const int DwmwaWindowCornerPreference = 33;
     const int DwmwaBorderColor = 34;
     const int DwmwaCaptionColor = 35;
+    const int DwmwaColorDefault = unchecked((int)0xFFFFFFFF);
     const int DwmwaTextColor = 36;
     const int DwmwaSystemBackdropType = 38;
 
@@ -57,8 +59,17 @@ public static class FluentWindowChrome
         applied |= Set(hwnd, DwmwaUseImmersiveDarkMode, dark);
         applied |= Set(hwnd, DwmwaWindowCornerPreference, options.RoundedCorners ? 2 : 1);
         applied |= Set(hwnd, DwmwaSystemBackdropType, (int)options.Backdrop);
-        if (options.CaptionColor is { } caption) applied |= SetColor(hwnd, DwmwaCaptionColor, caption);
-        if (options.TextColor is { } text) applied |= SetColor(hwnd, DwmwaTextColor, text);
+        if (options.ResetCaptionColors)
+        {
+            // Explicitly clear any prior solid tint; omitting the attribute keeps the previous value.
+            applied |= Set(hwnd, DwmwaCaptionColor, DwmwaColorDefault);
+            applied |= Set(hwnd, DwmwaTextColor, DwmwaColorDefault);
+        }
+        else
+        {
+            if (options.CaptionColor is { } caption) applied |= SetColor(hwnd, DwmwaCaptionColor, caption);
+            if (options.TextColor is { } text) applied |= SetColor(hwnd, DwmwaTextColor, text);
+        }
         if (options.BorderColor is { } border) applied |= SetColor(hwnd, DwmwaBorderColor, border);
         return applied;
     }

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Set on this executable only; a global PublishAot property would also reach the netstandard analyzer project. -->
     <PublishAot Condition="'$(AwAGalleryNativeAot)' == 'true'">true</PublishAot>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>AwA.FluentUI.Gallery</RootNamespace>
@@ -16,14 +15,30 @@
     <GCConserveMemory>9</GCConserveMemory>
     <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(UseGalleryAppWindow)' == 'true'">
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <DefineConstants>$(DefineConstants);AWAUI_GALLERY_APPWINDOW</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseGalleryAppWindow)' == 'true'">
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260710003" />
+  </ItemGroup>
+  <Target Name="CopyGalleryCompositionBackend" AfterTargets="Build" Condition="'$(UseGalleryAppWindow)' == 'true'">
+    <Error Condition="!Exists('$(GalleryCompositionBackend)')" Text="Set GalleryCompositionBackend to the verified DComp-only AwAUI.Win32.dll." />
+    <Copy SourceFiles="$(GalleryCompositionBackend)" DestinationFiles="$(TargetDir)AwAUI.Win32.dll" />
+  </Target>
   <ItemGroup>
     <ProjectReference Include="../AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+    <Content Include="../../skills/awa-fluentui/**/*" Link="skills/awa-fluentui/%(RecursiveDir)%(Filename)%(Extension)"
+             Exclude="../../skills/awa-fluentui/**/obj/**;../../skills/awa-fluentui/**/bin/**"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalAwAUI)' != 'true'">
-    <PackageReference Include="AwAUI.Desktop" Version="$(AwAUIVersion)" />
-    <PackageReference Include="AwAUI.Desktop.Windows" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Desktop.App" Version="$(AwAUIVersion)" />
     <PackageReference Include="AwAUI.Media.Desktop" Version="$(AwAUIVersion)" />
-    <PackageReference Include="AwAUI.Media.Win32" Version="$(AwAUIVersion)" />
   </ItemGroup>
   <!-- 用 .refs/AwAUI 源码跑 Gallery 时，窗口后端也必须来自同一份源码，否则运行时仍加载 NuGet 的 AwAUI.UI。 -->
   <ItemGroup Condition="'$(UseLocalAwAUI)' == 'true'">

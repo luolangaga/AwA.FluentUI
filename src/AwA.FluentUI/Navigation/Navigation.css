@@ -204,6 +204,9 @@
    state brushes scoped to the direct entries; other popup types retain theirs. */
 .aw-menu-content:has(> .fl-menubar-entry) {
     min-width:98px; gap:4px;
+    --fl-menu-clip-top:0%;
+    --fl-menu-clip-bottom:50%;
+    --fl-menu-entry-y:-8px;
     background-color:rgba(252,252,252,.91);
     backdrop-filter:blur(30px) saturate(150%);
     border-color:var(--MenuFlyoutPresenterBorderBrush,var(--SurfaceStrokeColorFlyoutBrush));
@@ -220,14 +223,55 @@
 @media (forced-colors: active) {
     .aw-menu-content:has(> .fl-menubar-entry) { background-color:Canvas; backdrop-filter:none; }
 }
-.aw-menu-content[data-side="bottom"]:has(> .fl-menubar-entry) { translate:0 -4px; }
-.aw-menu-content[data-side="top"]:has(> .fl-menubar-entry) { translate:0 4px; }
+/* In the stock downward reveal the rows and lower edge move together
+   underneath a fixed top edge. Tie the top inset to the inverse of the
+   vertical translation so it cancels the travel at the anchor. */
+.aw-menu-content[data-side="bottom"]:has(> .fl-menubar-entry) {
+    translate:0 -4px;
+    --fl-menu-clip-top:50%;
+    --fl-menu-clip-bottom:0%;
+    --fl-menu-entry-y:-50%;
+}
+.aw-menu-content[data-side="top"]:has(> .fl-menubar-entry) {
+    translate:0 4px;
+    --fl-menu-clip-top:0%;
+    --fl-menu-clip-bottom:50%;
+    --fl-menu-entry-y:50%;
+}
+/* Native MenuFlyout reveal starts at half-height on the resolved anchor edge.
+   Keep its current transform during a quick close; opacity reverses continuously. */
+.aw-menu-content:has(> .fl-menubar-cascade-entry) {
+    --fl-menu-clip-top:0%; --fl-menu-clip-bottom:33%; --fl-menu-entry-y:-8px;
+}
+.aw-menu-content:has(> .fl-menubar-cascade-entry)[data-state],
+.aw-menu-content:has(> .fl-menubar-entry)[data-state] {
+    /* Clip the backdrop and shadow at rounded corners, even with reduced motion. */
+    clip-path:inset(0 round 8px);
+    animation:fl-menubar-reveal 225ms cubic-bezier(.0,.35,.15,1) both;
+    transition:opacity 83ms linear;
+}
+/* Fit the stock MenuBar top-level reveal independently of other flyouts. */
+.aw-menu-content:has(> .fl-menubar-entry)[data-state] { animation-duration:250ms; animation-timing-function:cubic-bezier(0,0,0,1); }
+/* In two native cascade takes, the glyphs and lower edge slide together
+   under a fixed top edge. Keep the fit separate from the top-level menu. */
+.aw-menu-content:is([data-side="right"],[data-side="left"]):has(> .fl-menubar-cascade-entry)[data-state] {
+    --fl-menu-clip-top:75%; --fl-menu-clip-bottom:0%; --fl-menu-entry-y:-75%;
+    animation-duration:275ms;
+}
+.aw-menu-content:has(> .fl-menubar-cascade-entry)[data-state="closed"],
+    .aw-menu-content:has(> .fl-menubar-entry)[data-state="closed"] { opacity:0; pointer-events:none; }
+/* The exposed surface is opaque on entry; opacity transitions on dismissal. */
+@keyframes fl-menubar-reveal {
+    from { clip-path:inset(var(--fl-menu-clip-top) 0 var(--fl-menu-clip-bottom) 0 round 8px); transform:translateY(var(--fl-menu-entry-y)); }
+    to { clip-path:inset(0 round 8px); transform:translateY(0px); }
+}
 .aw-menu-content > .fl-menu-item.fl-menubar-entry {
     min-height:28px; padding:3.5px 11px 4.5px;
     background-color:var(--MenuFlyoutItemBackground); color:var(--MenuFlyoutItemForeground);
 }
 .aw-menu-content > .fl-menu-item.fl-menubar-entry:hover,
-.aw-menu-content > .fl-menu-item.fl-menubar-entry[data-highlighted] {
+.aw-menu-content > .fl-menu-item.fl-menubar-entry[data-highlighted],
+.aw-menu-content > .fl-menu-item:is(.fl-menubar-entry,.fl-menubar-cascade-entry)[aria-expanded="true"] {
     background-color:var(--MenuFlyoutItemBackgroundPointerOver); color:var(--MenuFlyoutItemForegroundPointerOver);
 }
 .aw-menu-content > .fl-menu-item.fl-menubar-entry:active {

@@ -22,7 +22,8 @@ internal static class InputExamples
             Items = [new ComboBoxItem("标准") { Tag = 1 }, new ComboBoxItem("高清（不可用）") { Tag = 2, IsEnabled = false }, new ComboBoxItem("原图") { Tag = 3 }],
         }, "new ComboBox { Header = \"导出质量\", Items = [new ComboBoxItem(\"标准\"), new ComboBoxItem(\"高清\") { IsEnabled = false }, new ComboBoxItem(\"原图\")] }");
         yield return new GalleryEntry(Category, "DropDownButton", "展开菜单并选择排序方式。", () => new ActionDemo { Kind = "DropDownButton" },
-            "new DropDownButton(\"排序\") { Items = [new AwAUI.Controls.MenuFlyoutItem { Content = \"按名称\" }] }");
+            "new DropDownButton { Content = \"排序\", Items = [new AwAUI.Controls.MenuFlyoutItem { Content = \"按名称\" }] }",
+            "@using AwA.FluentUI\n\n<DropDownButton Content=\"@(\"排序\")\"\n                Items=\"@([new AwAUI.Controls.MenuFlyoutItem { Content = \"按名称\" }])\" />");
         yield return new GalleryEntry(Category, "HyperlinkButton", "点击链接，在下方预览经验证的网址。", () => new ActionDemo { Kind = "HyperlinkButton" },
             "new HyperlinkButton(\"了解 Fluent 设计\", \"https://fluent2.microsoft.design/\") { OnNavigate = uri => ShowAddress(uri) }");
         yield return new GalleryEntry(Category, "RadioButton", "组内互斥，使用方向键切换纸张方向。", () => Row(
@@ -68,7 +69,7 @@ internal sealed partial class ActionDemo : Component
         Node control = Kind switch
         {
             "RepeatButton" => new RepeatButton("增加", _ => _count.Value++) { Delay = 450, Interval = 90 },
-            "DropDownButton" => new DropDownButton("排序") { Items = [FlyoutItem("按名称"), FlyoutItem("按日期"), FlyoutItem("按大小")] },
+            "DropDownButton" => new DropDownButton { Content = "排序", Items = [FlyoutItem("按名称"), FlyoutItem("按日期"), FlyoutItem("按大小")] },
             "HyperlinkButton" => new HyperlinkButton("了解 Fluent 设计", "https://fluent2.microsoft.design/") { OnNavigate = uri => _status.Value = uri.AbsoluteUri },
             "SplitButton" => new SplitButton("导出", _ => _status.Value = "导出 PNG") { DropDownAriaLabel = "导出格式", Items = [Item("导出 PDF"), Item("导出 JPEG")] },
             "ToggleSplitButton" => new ToggleSplitButton("高亮") { DropDownAriaLabel = "高亮颜色", DefaultIsChecked = true, Items = [Item("黄色"), Item("蓝色"), Item("绿色")] },

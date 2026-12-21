@@ -127,12 +127,89 @@ public partial class TextBlock : Native.Control
         if (TextIndent is { } indent) css.Append(FormattableString.Invariant($"text-indent:{indent}px;"));
         return css.ToString();
     }
+    readonly Ref<Element> _selectableRef = new();
+    bool _textMenuOpen;
+    string _menuSelection = "";
+
+    Element? SelectableTarget => (Ref ?? _selectableRef).Current;
+    InputElement? SelectableEditor => SelectableTarget as InputElement;
+
+    Node SelectableText(string? style) => SelectionMenu(new Div
+    {
+        Class = Class, Style = style,
+        Children = [new Native.SelectableTextBlock
+        {
+            Id = Id, Ref = Ref ?? _selectableRef, Attributes = Attributes,
+            Style = "width:100%;", AriaLabel = AriaLabel, Text = Text
+        }]
+    }, plain: true);
+
+    Node SelectionMenu(ElementNode target, bool plain)
+    {
+        string allLabel = plain ? "\u5168\u9009" : "\u590d\u5236\u6574\u6bb5";
+        var items = new MenuFlyoutItem[]
+        {
+            new("\u590d\u5236", () => CopySelection(_menuSelection), "\uE8C8")
+                { IsEnabled = _menuSelection.Length > 0, KeyboardAcceleratorTextOverride = "Ctrl+C" },
+            new(allLabel, () =>
+            {
+                if (plain) SelectableEditor?.SelectAll();
+                else if (SelectableTarget?.TextContent is { Length: > 0 } paragraph) CopySelection(paragraph);
+            }, plain ? "\uE8B3" : "\uE8C8")
+                { IsEnabled = SelectableTarget?.TextContent.Length > 0 || !string.IsNullOrEmpty(Text),
+                    KeyboardAcceleratorTextOverride = plain ? "Ctrl+A" : null },
+        };
+        var entries = MenuParts.Build(items, () => { }, nested: true);
+        for (int i = 0; i < items.Length; i++)
+            if (entries[i] is Native.MenuItem entry) entry.Attributes = new AttributeDictionary { ["aria-label"] = items[i].Text };
+
+        return new Native.ContextMenu
+        {
+            AriaLabel = "\u6587\u5b57\u9009\u62e9", IsOpen = _textMenuOpen,
+            IsOpenChanged = TextMenuChanged, Items = entries, Children = [target]
+        };
+    }
+
+    void CopySelection(string value)
+    {
+        if (value.Length > 0 && Root?.Input.Clipboard is { } clipboard)
+            _ = clipboard.SetTextAsync(value);
+    }
+
+    void TextMenuChanged(bool open)
+    {
+        _textMenuOpen = open;
+        _menuSelection = "";
+        if (open && Root is { } owner && SelectableTarget is { } target)
+        {
+            // Snapshot before the menu takes focus. Only offer Copy for selection touching this paragraph.
+            _menuSelection = target is InputElement editor ? editor.SelectedText
+                : owner.Selection.TryGetSelectionRange(target, out _, out _) ? owner.Selection.SelectedText : "";
+        }
+        else if (!open && Root is { } root && SelectableTarget is { IsFocusable: true } focusTarget)
+        {
+            // Return to the text on Escape/selection without stealing a real outside click.
+            var previous = root.FocusManager.FocusedElement;
+            void Restore(UIRoot laidOut)
+            {
+                laidOut.LayoutCompleted -= Restore;
+                var current = laidOut.FocusManager.FocusedElement;
+                if (!_textMenuOpen && ReferenceEquals(focusTarget.Root, laidOut) &&
+                    (current is null || ReferenceEquals(current, previous) &&
+                        previous?.ClassName.Split(' ').Contains("fl-menu-item") == true))
+                    focusTarget.Focus(new FocusOptions { Origin = FocusOrigin.Programmatic, PreventScroll = true });
+            }
+            root.LayoutCompleted += Restore;
+        }
+        Invalidate();
+    }
+
     protected override Node Build()
     {
         var typography = TypographyCss();
         var style = typography.Length == 0 ? Style.Text : Style.Text + ";" + typography;
         if (IsTextSelectionEnabled && Inlines.Count == 0 && TextHighlighters.Count == 0)
-            return new Native.SelectableTextBlock { Id = Id, Ref = Ref, Class = Class, Style = style, AriaLabel = AriaLabel, Text = Text };
+            return SelectableText(style);
         var text = Apply(new UiText(), TextWrapping ? "afu-text" : "afu-text afu-trim");
         if (typography.Length > 0) text.Style = style;
         if (TextHighlighters.Count == 0 || string.IsNullOrEmpty(Text)) text.Content = Text;
@@ -160,7 +237,14 @@ public partial class TextBlock : Native.Control
             flow.Children.Add(child);
             text = new UiText { Class = "afu-text" };
         }
-        if (flow == null) return text;
+        if (flow == null)
+        {
+            if (!IsTextSelectionEnabled) return text;
+            text.Ref = Ref ?? _selectableRef;
+            text.Style = (text.Style.Text ?? "") + ";user-select:text;";
+            // Keep the original ranges and inline paragraph; the wrapper only supplies input and the menu.
+            return SelectionMenu(new Div { Style = "min-width:0;", Children = [text] }, plain: false);
+        }
         if (text.Children.Count > 0) flow.Children.Add(text);
         return flow;
     }

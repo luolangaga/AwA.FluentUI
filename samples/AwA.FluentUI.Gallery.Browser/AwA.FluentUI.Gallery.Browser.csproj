@@ -9,11 +9,15 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+    <Compile Include="../GalleryShared/BrowserCanvas.cs" Link="BrowserCanvas.cs" />
+    <ProjectReference Include="../AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj"
+                      SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=net10.0-browser" />
     <PackageReference Include="AwAUI.Browser" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Media.Browser" Version="$(AwAUIVersion)" />
     <!-- GPU present path: 2D canvas software rasterisation cannot keep a full-page scroll smooth. -->
     <PackageReference Include="AwAUI.Rhi.WebGL" Version="$(AwAUIVersion)" />
   </ItemGroup>

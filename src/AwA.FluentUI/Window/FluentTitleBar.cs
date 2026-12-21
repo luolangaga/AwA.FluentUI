@@ -21,13 +21,16 @@ public sealed partial class FluentTitleBar : Component
 
     public Node? RightHeader { get; set; }
     public bool ShowCaptionButtons { get; set; } = true;
+    internal bool UsePlatformChrome { get; set; }
+    internal bool SystemCaptionInput { get; set; }
     public bool IsPaneToggleVisible { get; set; } = true;
     public Action? PaneToggleInvoked { get; set; }
     public string PaneToggleLabel { get; set; } = "导航";
     public bool IsBackButtonVisible { get; set; }
     public Action? BackButtonInvoked { get; set; }
     public bool IsActive { get; set; } = true;
-    public double CaptionButtonWidth { get; set; } = 46;
+    internal const int DefaultCaptionButtonWidth = 48;
+    public double CaptionButtonWidth { get; set; } = DefaultCaptionButtonWidth;
 
     /// <summary>Row background. Transparent lets the window backdrop show through; opaque matches the app layer.</summary>
     public string Background { get; set; } = "transparent";
@@ -103,26 +106,36 @@ public sealed partial class FluentTitleBar : Component
         Invalidate();
     }
 
-    Node Glyph(string glyph, string css = "fwtb-glyph") => new Text(glyph) { Class = css };
+    Node Glyph(string glyph, string css) => new Text(glyph) { Class = css };
 
     // Caption controls use the built-in button element, not the themed Button control: the Fluent
     // control chrome (fill, border, radius, elevation) must not appear in the window frame.
-    Node IconButton(string label, string glyph, Action invoke)
-        => new AwAUI.UI.Button
+    Node IconButton(string label, AnimatedVisualSource source, Action invoke)
+        => AnimatedIcon.FollowButtonState(new AwAUI.UI.Button
         {
+            Key = source,
             Class = "fwtb-button",
             AriaLabel = label,
             OnClick = _ => invoke(),
-            Children = [Glyph(glyph)],
-        };
+            Children = [new AnimatedIcon(source) { Size = 16, Class = "fwtb-animated-glyph" }],
+        });
 
-    Node CaptionButton(string label, string glyph, Action invoke, string extra = "")
-        => new AwAUI.UI.Button
+    Node CaptionButton(string label, string glyph, Action invoke, string region, string extra = "")
+        => SystemCaptionInput
+            ? new Div
+            {
+                Class = "fwtb-caption fwtb-system-caption",
+                Style = $"width:{CaptionButtonWidth}px;pointer-events:none",
+                Attributes = { ["aria-hidden"] = "true" },
+                Children = [Glyph(glyph, "fwtb-caption-glyph")],
+            }
+            : new AwAUI.UI.Button
         {
             Class = "fwtb-caption " + extra,
             AriaLabel = label,
             OnClick = _ => invoke(),
             Style = $"width:{CaptionButtonWidth}px",
+            Attributes = { ["data-window-region"] = UsePlatformChrome ? region : null },
             Children = [Glyph(glyph, "fwtb-caption-glyph")],
         };
 
@@ -131,14 +144,18 @@ public sealed partial class FluentTitleBar : Component
         var window = HostWindow;
         var maximized = Actions.IsMaximized;
         var left = new NodeList();
-        if (IsPaneToggleVisible) left.Add(IconButton(PaneToggleLabel, "\uE700", () => PaneToggleInvoked?.Invoke()));
-        if (IsBackButtonVisible) left.Add(IconButton("返回", "\uE72B", () => BackButtonInvoked?.Invoke()));
-        if (IconSource is not null) left.Add(new Image(IconSource) { Width = 16, Height = 16, Alt = "", Class = "fwtb-icon" });
+        if (IsBackButtonVisible) left.Add(IconButton("返回", AnimatedVisualSource.AnimatedBackVisualSource, () => BackButtonInvoked?.Invoke()));
+        if (IsPaneToggleVisible) left.Add(IconButton(PaneToggleLabel, AnimatedVisualSource.AnimatedGlobalNavigationButtonVisualSource, () => PaneToggleInvoked?.Invoke()));
+        if (IconSource is not null) left.Add(new Image(IconSource)
+        {
+            Width = 16, Height = 16, Alt = "", Class = "fwtb-icon",
+            Attributes = UsePlatformChrome ? new AttributeDictionary { ["data-window-region"] = "sysmenu" } : null,
+        });
         if (!string.IsNullOrEmpty(Title)) left.Add(new Text(Title) { Class = "fwtb-title" });
 
         var nodes = new NodeList();
         nodes.AddRange(left);
-        if (Content is not null) nodes.Add(new Div { Class = "fwtb-lane", Children = [Content] });
+        if (Content is not null) nodes.Add(new Div { Class = "fwtb-lane", Attributes = { ["data-window-region"] = UsePlatformChrome ? "client" : null }, Children = [Content] });
         if (RightHeader is not null) nodes.Add(new Div { Class = "fwtb-right", Children = [RightHeader] });
         nodes.Add(new Div { Class = "fwtb-spacer" });
         bool hasCaptions = ShowCaptionButtons && (WindowActions is not null || window is not null);
@@ -147,17 +164,18 @@ public sealed partial class FluentTitleBar : Component
             {
                 Class = "fwtb-captions",
                 Children = [
-                    CaptionButton("最小化", "\uE921", () => Actions.Minimize()),
-                    CaptionButton(maximized ? "还原" : "最大化", maximized ? "\uE923" : "\uE922", ToggleMaximize),
-                    CaptionButton("关闭", "\uE8BB", () => Actions.Close(), "fwtb-close"),
+                    CaptionButton("最小化", "\uE921", () => Actions.Minimize(), "minimize"),
+                    CaptionButton(maximized ? "还原" : "最大化", maximized ? "\uE923" : "\uE922", ToggleMaximize, "maximize"),
+                    CaptionButton("关闭", "\uE8BB", () => Actions.Close(), "close", "fwtb-close"),
                 ],
             });
 
         return new Div
         {
-            Class = "fwtb" + (IsActive ? "" : " fwtb-inactive"),
+            Class = "fwtb" + (IsActive ? "" : " fwtb-inactive") + (IsBackButtonVisible ? " fwtb-has-back" : ""),
             Style = FormattableString.Invariant($"height:{Height}px;background-color:{Background};padding-right:{(hasCaptions ? CaptionButtonWidth * 3 + 8 : 0)}px"),
-            OnPointerDown = Drag,
+            Attributes = { ["data-window-region"] = UsePlatformChrome ? "caption" : null },
+            OnPointerDown = UsePlatformChrome ? null : Drag,
             Children = nodes,
         };
     }
@@ -187,7 +205,7 @@ public sealed partial class FluentTitleBar : Component
         .fwtb-button:hover { background-color: var(--SubtleFillColorSecondaryBrush, rgba(0,0,0,.06)); }
         .fwtb-button:active { background-color: var(--SubtleFillColorTertiaryBrush, rgba(0,0,0,.04)); }
         .fwtb-button:focus-visible { outline: 2px solid var(--aw-text); outline-offset: -2px; }
-        .fwtb-glyph { font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-size: 16px; line-height: 16px; }
+        .fwtb-animated-glyph { flex-shrink: 0; pointer-events: none; }
         .fwtb-lane {
             flex: 1 1 320px; min-width: 0; max-width: 700px; overflow: hidden;
             display: flex; align-items: center;

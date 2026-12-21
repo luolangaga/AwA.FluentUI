@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
 using AwAUI.Controls;
+using AwAUI.Platform;
 using AwAUI.Svg;
 using AwAUI.UI;
 
@@ -201,6 +202,47 @@ public partial class AnimatedIcon : AnimatedVisualPlayer
         else if (markers.TryGetValue(next + "To" + _current + "_Start", out target)) SetProgress(target);
         else return;
         _current = next;
+    }
+
+    // Resolve the mounted icon from the event target. Capturing a freshly built icon
+    // in these handlers targets a discarded props carrier after reconciliation.
+    internal static AwAUI.UI.Button FollowButtonState(AwAUI.UI.Button button)
+    {
+        button.OnPointerEnter = e => StateFor(e.CurrentTarget, "PointerOver");
+        button.OnPointerLeave = e => StateFor(e.CurrentTarget, "Normal");
+        button.OnPointerDown = e =>
+        {
+            if (e.Button == PointerButtons.Left) StateFor(e.CurrentTarget, "Pressed");
+        };
+        button.OnPointerUp = e => StateFor(e.CurrentTarget,
+            e.PointerType == PointerType.Mouse ? "PointerOver" : "Normal");
+        button.OnPointerCancel = e => StateFor(e.CurrentTarget, "Normal");
+        button.OnKeyDown = e =>
+        {
+            if (e.Key is " " or "Enter") StateFor(e.CurrentTarget, "Pressed");
+        };
+        button.OnKeyUp = e =>
+        {
+            if (e.Key is " " or "Enter") StateFor(e.CurrentTarget, "Normal");
+        };
+        button.OnBlur = e => StateFor(e.CurrentTarget, "Normal");
+        return button;
+    }
+
+    static void StateFor(Element? button, string state)
+    {
+        if (button?.FirstChild?.Owner is not AnimatedIcon icon || icon.CurrentState == state)
+            return;
+
+        var host = icon.Root?.Host;
+        if (host?.Window.GetFeature<IReducedMotionPreference>()?.PrefersReducedMotion == true
+            || host?.Pipeline.StyleEngine.Environment.Media.PrefersReducedMotion == true)
+        {
+            icon.Pause();
+            return;
+        }
+
+        icon.SetState(state);
     }
 
     protected override void ConfigurePlayback()

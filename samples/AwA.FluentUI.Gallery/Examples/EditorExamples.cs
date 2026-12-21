@@ -145,7 +145,7 @@ internal static class EditorExamples
         }, "new TextBlock(\"春风又绿江南岸，春水初生。\") { TextHighlighters = [new TextHighlighter(\"#ffe788\", [new TextRange(0, 1), new TextRange(8, 1)], \"#242424\")] }");
         yield return new GalleryEntry(Text, "TextRange", "通过起始位置和长度定位文本，索引从零开始。", () => new TextBlock("AwA.FluentUI")
         {
-            Style = "font-size:22px;", TextHighlighters = [new TextHighlighter("var(--aw-accent)", [new TextRange(4, 6)], "var(--aw-accent-text)")]
+            Style = "font-size:22px;", AriaLabel = "\u6587\u5b57\u9009\u62e9\u793a\u4f8b", IsTextSelectionEnabled = true, TextHighlighters = [new TextHighlighter("var(--aw-accent)", [new TextRange(4, 6)], "var(--aw-accent-text)")]
         }, "new TextRange(4, 6)");
     }
 }

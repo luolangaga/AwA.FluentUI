@@ -1,8 +1,9 @@
 using System.Threading.Tasks;
 using AwAUI.Browser;
 using AwAUI.Graphics;
+using AwAUI.Media.Browser;
 using AwAUI.Render;
-using AwAUI.Rhi.WebGL;
+using AwA.FluentUI.BrowserHosting;
 using AwAUI.Text;
 using AwAUI.UI;
 using AwA.FluentUI;
@@ -24,36 +25,41 @@ namespace AwA.FluentUI.Gallery
         public static async Task<int> RunAsync()
         {
             BrowserPlatform platform = await BrowserPlatform.CreateAsync();
+            platform.UseMedia();
             // WebGL2 unless the URL asks for software (?renderer=software). Software rasterisation of a
             // full page in the interpreter is unusably slow.
-            bool useWebGL = !WantsSoftware();
-            BrowserWindow window = platform.AttachCanvas("app", new BrowserWindowOptions { WebGL = useWebGL });
-            s_backend = useWebGL ? await TryCreateGpuRenderer(window) : new SoftwareRenderBackend();
+            bool useWebGL = !string.Equals(QueryValue("renderer"), "software", StringComparison.OrdinalIgnoreCase);
+            var (window, backend) = await BrowserCanvas.CreateAsync(platform, useWebGL);
+            s_backend = backend;
             s_host = new UIHost(window, s_backend, CreateTextEngine(), platform.Dispatcher);
+            s_host.Root.Images.ResourceResolver = GalleryArt.OpenBrowserAsset;
             s_host.UseFluentUI();
             s_host.Pipeline.ScrollbarStyle = AwAUI.Platform.ScrollbarStyle.Overlay;
             s_host.AddStyleSheet(GalleryStyles.Css, "gallery");
-            s_host.Mount(new GalleryView());
+            var view = new GalleryView();
+            if (QueryValue("sample") is { Length: > 0 and <= 120 } sample)
+                view.OpenInitialSample(sample);
+            s_host.Mount(view);
             window.RequestFrame();
             return 0;
         }
 
-        static bool WantsSoftware()
+        static string? QueryValue(string name)
         {
-            if (!OperatingSystem.IsBrowser()) return true;
+            if (!OperatingSystem.IsBrowser()) return null;
             try
             {
                 using var location = System.Runtime.InteropServices.JavaScript.JSHost.GlobalThis.GetPropertyAsJSObject("location");
                 var search = location?.GetPropertyAsString("search") ?? "";
-                return search.Contains("renderer=software", StringComparison.OrdinalIgnoreCase);
+                foreach (var value in search.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    int equals = value.IndexOf('=');
+                    if (equals > 0 && value[..equals].Equals(name, StringComparison.OrdinalIgnoreCase))
+                        return Uri.UnescapeDataString(value[(equals + 1)..]);
+                }
+                return null;
             }
-            catch (Exception) { return true; }
-        }
-
-        static async Task<RenderBackend> TryCreateGpuRenderer(BrowserWindow window)
-        {
-            try { return await WebGLRenderer.CreateAsync(window.Handle, preferGpu: true); }
-            catch (Exception) { return new SoftwareRenderBackend(); }
+            catch (Exception) { return null; }
         }
 
         static DefaultTextEngine CreateTextEngine()
@@ -61,16 +67,15 @@ namespace AwA.FluentUI.Gallery
             var fonts = new FontCollection();
             Register(fonts, "AwA.FluentUI.Gallery.NotoSansSC-Subset.ttf");
             Register(fonts, "AwA.FluentUI.Gallery.WinUIOnWebFluentIcons.ttf");
+            fonts.SetGenericFamily("Segoe Fluent Icons", "WinUIOnWeb Fluent Icons");
+            fonts.SetGenericFamily("Segoe MDL2 Assets", "WinUIOnWeb Fluent Icons");
             foreach (var family in new[] { "Noto Sans SC", "sans-serif", "system-ui", "ui-sans-serif", "serif", "monospace", "ui-monospace" })
                 fonts.SetGenericFamily(family, "Noto Sans SC");
             return new DefaultTextEngine(fonts);
 
             static void Register(FontCollection fonts, string name)
             {
-                // The subset lives in the shared gallery library, so look it up by assembly too.
-                var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                    .FirstOrDefault(a => a.GetManifestResourceNames().Contains(name));
-                using var stream = assembly?.GetManifestResourceStream(name)
+                using var stream = typeof(GalleryView).Assembly.GetManifestResourceStream(name)
                     ?? throw new InvalidOperationException("Missing embedded font: " + name);
                 var bytes = new byte[stream.Length];
                 stream.ReadExactly(bytes);

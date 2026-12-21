@@ -99,6 +99,122 @@ public sealed class ControlBehaviorTests
     }
 
     [Fact]
+    public async Task SelectableTextBlockRightClickCopiesOnlyTheExistingSelectionThenSelectsAll()
+    {
+        using var ctx = Mount(new TextBlock("AwA.FluentUI") { IsTextSelectionEnabled = true });
+        var field = Assert.IsAssignableFrom<InputElement>(ctx.ByClass("aw-selectable-textblock"));
+        field.Focus();
+        field.SetSelectionRange(4, 10);
+        ctx.Host.RunFrame();
+        OpenSelectionMenuWithPointer(ctx, field);
+
+        Assert.NotNull(ctx.ByLabel("\u590d\u5236"));
+        var copy = ctx.ByLabel("\u590d\u5236")!;
+        Assert.False(copy.IsDisabled);
+        Assert.Equal("Fluent", field.SelectedText);
+        ctx.Click(copy);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("Fluent", await ctx.Host.Root.Input.Clipboard!.GetTextAsync());
+        Assert.Equal("Fluent", field.SelectedText);
+        Assert.Same(field, ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Equal("false", field.Parent?.GetAttribute("aria-expanded"));
+        Assert.DoesNotContain(ctx.AllByClass("aw-menu-content"), e => e.GetAttribute("data-state") == "open");
+
+        field.SetSelectionRange(0, 0);
+        OpenSelectionMenuWithPointer(ctx, field);
+        Assert.True(ctx.ByLabel("\u590d\u5236")!.IsDisabled);
+        ctx.Click(ctx.ByLabel("\u5168\u9009")!);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("AwA.FluentUI", field.SelectedText);
+        Assert.Same(field, ctx.Host.Root.FocusManager.FocusedElement);
+    }
+
+    [Fact]
+    public void SelectableTextBlockKeyboardMenuPreservesSelectionOnEscapeAndDismissesOutside()
+    {
+        using var ctx = Mount(new Div { Children = [
+            new TextBlock("Clipboard fixture") { IsTextSelectionEnabled = true },
+            new AwAUI.UI.Button { Style = "margin-left:320px;", AriaLabel = "Outside target", Children = [new Text("Outside")] }
+        ] });
+        var field = Assert.IsAssignableFrom<InputElement>(ctx.ByClass("aw-selectable-textblock"));
+        field.Focus();
+        field.SelectAll();
+        ctx.Host.Root.Input.DispatchKey(new RawKeyEvent(RawKeyEventType.Down,
+            PhysicalKey.F10, KeyModifiers.Shift, false, 0, TimeSpan.Zero, "F10"));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.NotNull(ctx.ByLabel("\u590d\u5236"));
+        ctx.Key(PhysicalKey.Escape, "Escape");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", field.Parent?.GetAttribute("aria-expanded"));
+        Assert.DoesNotContain(ctx.AllByClass("aw-menu-content"), e => e.GetAttribute("data-state") == "open");
+        Assert.Same(field, ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Equal("Clipboard fixture", field.SelectedText);
+
+        OpenSelectionMenuWithPointer(ctx, field);
+        var outside = ctx.ByLabel("Outside target")!;
+        var pos = outside.GetBoundingRect().Center;
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Down,
+            PointerType.Mouse, 1, pos, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Up,
+            PointerType.Mouse, 1, pos, PointerButtons.None, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", field.Parent?.GetAttribute("aria-expanded"));
+        Assert.DoesNotContain(ctx.AllByClass("aw-menu-content"), e => e.GetAttribute("data-state") == "open");
+        Assert.Same(outside, ctx.Host.Root.FocusManager.FocusedElement);
+    }
+
+    [Fact]
+    public async Task SelectableTextBlockHighlighterKeepsItsInlineRangeAndCopiesThePointerSelection()
+    {
+        using var ctx = Mount(new TextBlock("AwA.FluentUI and more")
+        {
+            IsTextSelectionEnabled = true,
+            Style = "font-size:22px;",
+            TextHighlighters = [new TextHighlighter("#0078d4", [new TextRange(4, 6)], "#ffffff")]
+        });
+        var text = ctx.ByClass("afu-text")!;
+        Assert.Contains(text.Children, run => run.TextContent == "Fluent");
+        var box = text.GetBoundingRect();
+        void Pointer(RawPointerEventType type, float x)
+        {
+            var held = type != RawPointerEventType.Up ? PointerButtons.Left : PointerButtons.None;
+            var changed = PointerButtons.Left;
+            ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(type, PointerType.Mouse, 1, new Point(x, box.Center.Y),
+                held, changed, KeyModifiers.None, TimeSpan.Zero));
+            ctx.Host.RunFrame();
+        }
+
+        Pointer(RawPointerEventType.Down, box.X + 13);
+        Pointer(RawPointerEventType.Move, box.X + 97);
+        Pointer(RawPointerEventType.Up, box.X + 97);
+        var selected = ctx.Host.Root.Selection.SelectedText;
+        Assert.True(selected.Length > 0, $"paragraph={box}; parent={text.Parent?.GetBoundingRect()}; hit={ctx.Host.Pipeline.HitTest(new Point(box.X + 13, box.Center.Y))}");
+        Assert.NotEqual(text.TextContent, selected);
+        var hit = new Point(box.X + 36, box.Center.Y);
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, hit,
+            PointerButtons.Right, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, hit,
+            PointerButtons.None, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var copy = ctx.ByLabel("\u590d\u5236")!;
+        Assert.False(copy.IsDisabled);
+        Assert.NotNull(ctx.ByLabel("\u590d\u5236\u6574\u6bb5"));
+        ctx.Click(copy);
+        Assert.Equal(selected, await ctx.Host.Root.Input.Clipboard!.GetTextAsync());
+    }
+
+    static void OpenSelectionMenuWithPointer(Harness ctx, InputElement field)
+    {
+        var rect = field.GetBoundingRect();
+        var pos = new Point(rect.X + 3, rect.Center.Y);
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Down,
+            PointerType.Mouse, 1, pos, PointerButtons.Right, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Up,
+            PointerType.Mouse, 1, pos, PointerButtons.None, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+    }
+
+    [Fact]
     public void HyperlinkButtonUsesNativeRestDecorationAndAllowsExplicitUnderline()
     {
         using var ctx = Mount(new Div
@@ -257,6 +373,81 @@ public sealed class ControlBehaviorTests
         ctx.Click(target);
         Assert.NotEmpty(selected);
         Assert.Single(selected[0]);
+    }
+
+    [Theory]
+    [InlineData(CalendarViewDisplayMode.Month, 1)]
+    [InlineData(CalendarViewDisplayMode.Year, 12)]
+    [InlineData(CalendarViewDisplayMode.Decade, 120)]
+    public void CalendarPreciseFingerGesturePagesOnceAndIgnoresNativeMomentum(CalendarViewDisplayMode mode, int pageMonths)
+    {
+        var start = new DateTime(2026, 2, 1);
+        var dates = new List<DateTime>();
+        using var ctx = Mount(new CalendarView
+        {
+            DisplayDate = start, DisplayMode = mode, DisplayDateChanged = dates.Add
+        });
+        ctx.Host.Pipeline.SetPrefersReducedMotion(true);
+        int time = 0;
+        void Wheel(float delta, ScrollPhase phase = ScrollPhase.None, ScrollPhase momentum = ScrollPhase.None)
+        {
+            time += 12;
+            CalendarWheel(ctx, delta, time, phase: phase, momentum: momentum);
+        }
+
+        Wheel(4, ScrollPhase.Began);
+        for (int i = 0; i < 15; ++i) Wheel(4, ScrollPhase.Changed);
+        Assert.Empty(dates);
+        for (int i = 0; i < 12; ++i) Wheel(8, ScrollPhase.Changed);
+        Assert.Equal([start.AddMonths(pageMonths)], dates);
+        Wheel(0, ScrollPhase.Ended);
+        Wheel(60, momentum: ScrollPhase.Began);
+        for (int i = 0; i < 12; ++i) Wheel(18, momentum: ScrollPhase.Changed);
+        Wheel(0, momentum: ScrollPhase.Ended);
+        Assert.Single(dates);
+
+        Wheel(-40, ScrollPhase.Began);
+        Wheel(-45, ScrollPhase.Changed);
+        Assert.Equal([start.AddMonths(pageMonths), start], dates);
+    }
+
+    [Fact]
+    public void CalendarDatePickerBoundsPhaseLessTrackpadBurstsWithoutChangingMouseNotches()
+    {
+        var start = new DateTime(2026, 2, 1);
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        using var ctx = Mount(new CalendarDatePicker { DefaultDate = start, Culture = culture });
+        ctx.Host.Pipeline.SetPrefersReducedMotion(true);
+        ctx.Click(ctx.ByClass("afu-picker")!);
+
+        string Caption() => ctx.ByClass("afu-caption")!.TextContent;
+        string Expected(int months) => start.AddMonths(months).ToString("Y", culture);
+        int time = 0;
+        for (int i = 0; i < 19; ++i) CalendarWheel(ctx, 4, time += 12);
+        Assert.Equal(Expected(0), Caption());
+        for (int i = 0; i < 30; ++i) CalendarWheel(ctx, 6, time += 12);
+        Assert.Equal(Expected(1), Caption());
+        // A separate burst after quiet time can turn another page, but leftover small input is discarded.
+        CalendarWheel(ctx, 45, time += 240);
+        Assert.Equal(Expected(1), Caption());
+        CalendarWheel(ctx, 40, time += 12);
+        Assert.Equal(Expected(2), Caption());
+
+        CalendarWheel(ctx, -100, time += 12, precise: false);
+        Assert.Equal(Expected(1), Caption());
+        CalendarWheel(ctx, -100, time += 12, precise: false);
+        Assert.Equal(Expected(0), Caption());
+    }
+
+    static void CalendarWheel(Harness ctx, float dy, int time, bool precise = true,
+        ScrollPhase phase = ScrollPhase.None, ScrollPhase momentum = ScrollPhase.None)
+    {
+        var center = ctx.ByClass("afu-calendar-grid")!.GetBoundingClientRect().Center;
+        var wheel = RawPointerEvent.CreateWheel(center, 0, -dy,
+            precise ? WheelDeltaMode.Pixel : WheelDeltaMode.Line, precise, phase, momentum,
+            PointerButtons.None, KeyModifiers.None, TimeSpan.FromMilliseconds(time));
+        ((HeadlessWindow)ctx.Host.Window).SendPointer(wheel);
+        ctx.Host.RunFrame();
     }
 
     [Fact]
@@ -1146,9 +1337,9 @@ public sealed class ControlBehaviorTests
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     [Theory]
-    [InlineData(1280, 48, 1.0, 1188, 1234)]
-    [InlineData(1280, 48, 2.0, 1096, 1188)]
-    [InlineData(800, 48, 1.0, 708, 754)]
+    [InlineData(1280, 48, 1.0, 1184, 1232)]
+    [InlineData(1280, 48, 2.0, 1088, 1184)]
+    [InlineData(800, 48, 1.0, 704, 752)]
     public void SnapMaximizeRectMatchesTheCaptionStrip(int width, int titleHeight, double scale, int expectedLeft, int expectedRight)
     {
         var rect = AwA.FluentUI.WindowSnapLayouts.ComputeMaximizeRect(width, titleHeight, scale);
@@ -1156,7 +1347,7 @@ public sealed class ControlBehaviorTests
         Assert.Equal(expectedRight, rect.Right);
         Assert.Equal((int)Math.Round(titleHeight * scale), rect.Bottom);
         // The strip sits flush against the right edge, so close is to its right.
-        Assert.Equal(width, rect.Right + (int)Math.Round(46 * scale));
+        Assert.Equal(width, rect.Right + (int)Math.Round(48 * scale));
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]

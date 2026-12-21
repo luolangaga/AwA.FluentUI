@@ -1,0 +1,10 @@
+<Project>
+  <!-- The live preview compiles this file and displays those exact same bytes as source. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)NotificationPreferences.cs" Link="QuickStart/NotificationPreferences.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QuickStartSource.cs" Link="QuickStart/QuickStartSource.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)NotificationPreferences.cs" LogicalName="QuickStart/NotificationPreferences.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)NotificationPreferences.awaui" LogicalName="QuickStart/NotificationPreferences.awaui" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Program.cs" LogicalName="QuickStart/Program.cs" />
+  </ItemGroup>
+</Project>

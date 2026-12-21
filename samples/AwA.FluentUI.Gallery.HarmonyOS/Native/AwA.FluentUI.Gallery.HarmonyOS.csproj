@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>AwAUIApp</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot Condition="'$(GalleryManagedCheck)' != 'true'">true</PublishAot>
+    <SelfContained Condition="'$(GalleryManagedCheck)' != 'true'">true</SelfContained>
+    <NativeLib>Shared</NativeLib>
+    <StripSymbols>true</StripSymbols>
+    <IlcExportUnmanagedEntrypoints>true</IlcExportUnmanagedEntrypoints>
+    <AwAUIHarmonyOS Condition="'$(GalleryManagedCheck)' != 'true'">true</AwAUIHarmonyOS>
+    <AwAUIHarmonyOSIcuMode>invariant</AwAUIHarmonyOSIcuMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <UnmanagedEntryPointsAssembly Include="AwAUI.HarmonyOS" />
+    <PackageReference Include="AwAUI.HarmonyOS.App" Version="$(AwAUIVersion)" />
+    <ProjectReference Include="../../AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.csproj" />
+  </ItemGroup>
+</Project>

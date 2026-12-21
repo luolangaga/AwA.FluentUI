@@ -60,7 +60,7 @@ public sealed class ComponentGlueGenerator : IIncrementalGenerator
         "组件 '{0}' 在循环或 Select 中作为列表项创建，但没有设置 Key：请在循环/Select 创建的组件上设置 Key，以便重建时保持状态与焦点",
         Category, DiagnosticSeverity.Warning, isEnabledByDefault: true);
 
-    static readonly SymbolDisplayFormat TypeFormat = IComponentSymbolContract.PropTypeFormat;
+    static readonly SymbolDisplayFormat TypeFormat = ComponentSymbolContract.PropTypeFormat;
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -85,7 +85,7 @@ public sealed class ComponentGlueGenerator : IIncrementalGenerator
 
     static void Produce(SourceProductionContext spc, GlueOutcome outcome)
     {
-        switch (outcome)
+        switch (outcome.Value)
         {
             case GlueDiagnosticsOnly d:
                 foreach (var diag in d.Diagnostics) spc.ReportDiagnostic(diag.ToDiagnostic());
@@ -213,20 +213,20 @@ public sealed class ComponentGlueGenerator : IIncrementalGenerator
     static bool DeclaresGlue(INamedTypeSymbol t) => DeclaredGlue(t) != GlueMembers.None;
 
     /// <summary>类型自己声明（重写）了哪些胶水方法。</summary>
-    static GlueMembers DeclaredGlue(INamedTypeSymbol t) => (GlueMembers)IComponentSymbolContract.GetDeclaredGlueBits(t);
+    static GlueMembers DeclaredGlue(INamedTypeSymbol t) => (GlueMembers)ComponentSymbolContract.GetDeclaredGlueBits(t);
 
     /// <summary>基类有胶水：引用程序集中已声明 AdoptProps 重写，或本编译中的 partial 组件（将由本生成器生成）。</summary>
     static bool HasGlue(INamedTypeSymbol b, CancellationToken ct)
     {
         var def = b.OriginalDefinition;
-        return DeclaresGlue(def) || IComponentSymbolContract.IsSourcePartialClass(def, ct);
+        return DeclaresGlue(def) || ComponentSymbolContract.IsSourcePartialClass(def, ct);
     }
 
     static void AddProps(INamedTypeSymbol type, List<GlueProp> props, HashSet<string> names)
     {
         foreach (var m in type.GetMembers())
         {
-            if (!IComponentSymbolContract.TryGetComponentProp(m, out var p, out bool isInitOnly)) continue;
+            if (!ComponentSymbolContract.TryGetComponentProp(m, out var p, out bool isInitOnly)) continue;
             if (!names.Add(p.Name)) continue; // 重写的属性只处理一次
             props.Add(new GlueProp(p.Name, p.Type.ToDisplayString(TypeFormat), isInitOnly));
         }

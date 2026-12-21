@@ -3,8 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AwAUIVersion>0.2.22</AwAUIVersion>
-    <Version>0.1.0-preview.3</Version>
+    <AwAUIVersion>0.3.0</AwAUIVersion>
+    <DefineConstants Condition="'$(AwAUIVersion)' == '0.3.0' or '$(AwAUIVersion)' == '0.3.0-preview.1'">$(DefineConstants);AWAUI_NATIVE_WINDOW_THEME</DefineConstants>
+    <Version>0.1.0-preview.4</Version>
     <IsPackable>false</IsPackable>
     <Deterministic>true</Deterministic>
   </PropertyGroup>

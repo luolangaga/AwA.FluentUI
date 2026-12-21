@@ -25,8 +25,7 @@ public enum SlideNavigationTransitionEffect { FromLeft, FromRight, FromBottom }
 public sealed record SlideNavigationTransitionInfo : NavigationTransitionInfo
 {
     public SlideNavigationTransitionEffect Effect { get; init; } = SlideNavigationTransitionEffect.FromRight;
-    internal override NavigationTransition ToFrameTransition() => Effect == SlideNavigationTransitionEffect.FromLeft
-        ? NavigationTransition.SlideRight : NavigationTransition.SlideLeft;
+    internal override NavigationTransition ToFrameTransition() => Effect switch { SlideNavigationTransitionEffect.FromLeft => NavigationTransition.SlideRight, SlideNavigationTransitionEffect.FromBottom => NavigationTransition.SlideUp, _ => NavigationTransition.SlideLeft };
 }
 
 /// <summary>Replaces the page without an animation.</summary>
@@ -35,16 +34,16 @@ public sealed record SuppressNavigationTransitionInfo : NavigationTransitionInfo
     internal override NavigationTransition ToFrameTransition() => NavigationTransition.Suppress;
 }
 
-/// <summary>Kept for compatibility; behaves like an entrance transition.</summary>
+/// <summary>Horizontal turnstile projection.</summary>
 public sealed record CommonNavigationTransitionInfo : NavigationTransitionInfo
 {
-    internal override NavigationTransition ToFrameTransition() => NavigationTransition.Entrance;
+    internal override NavigationTransition ToFrameTransition() => NavigationTransition.Common;
 }
 
-/// <summary>Kept for compatibility; continuous navigation is presented as a slide.</summary>
+/// <summary>Whole-page continuum transition.</summary>
 public sealed record ContinuumNavigationTransitionInfo : NavigationTransitionInfo
 {
-    internal override NavigationTransition ToFrameTransition() => NavigationTransition.SlideLeft;
+    internal override NavigationTransition ToFrameTransition() => NavigationTransition.Continuum;
 }
 
 /// <summary>Applies a theme transition when the hosted content changes.</summary>

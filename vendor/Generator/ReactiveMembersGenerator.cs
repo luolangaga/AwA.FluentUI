@@ -53,7 +53,7 @@ public sealed class ReactiveMembersGenerator : IIncrementalGenerator
         "成员 '{0}.{1}' 上的 [Motion] 特性不受支持：{2}",
         Category, DiagnosticSeverity.Error, isEnabledByDefault: true);
 
-    static readonly SymbolDisplayFormat TypeFormat = IComponentSymbolContract.PropTypeFormat;
+    static readonly SymbolDisplayFormat TypeFormat = ComponentSymbolContract.PropTypeFormat;
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {

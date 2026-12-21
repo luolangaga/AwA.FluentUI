@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AwA.FluentUI/AwA.FluentUI.csproj" />
+    <PackageReference Include="AwAUI.Desktop" Version="$(AwAUIVersion)" />
+    <PackageReference Include="AwAUI.Desktop.Windows" Version="$(AwAUIVersion)" />
+    <Compile Remove="QuickStartSource.cs" />
+  </ItemGroup>
+</Project>

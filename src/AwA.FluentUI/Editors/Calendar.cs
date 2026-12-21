@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using AwAUI.Platform;
 using AwAUI.UI;
 using UiText = AwAUI.UI.Text;
 
@@ -17,6 +18,12 @@ public sealed partial class CalendarView : AwAUI.Controls.Control
     private IReadOnlyList<DateTime>? _selected;
     private readonly Ref<Element> _active = new();
     private bool _focus;
+    // Roughly two day rows of intentional movement instead of one page per pixel packet.
+    private const double PreciseWheelPageDistance = 80;
+    private static readonly TimeSpan PreciseWheelQuietTime = TimeSpan.FromMilliseconds(180);
+    private TimeSpan? _lastPreciseWheel;
+    private double _preciseWheelDistance;
+    private bool _preciseWheelPaged;
     public CalendarViewSelectionMode SelectionMode { get; set; } = CalendarViewSelectionMode.Single;
     public CalendarViewDisplayMode DisplayMode { get; set; }
     public Action<CalendarViewDisplayMode>? DisplayModeChanged { get; set; }
@@ -49,6 +56,7 @@ public sealed partial class CalendarView : AwAUI.Controls.Control
     }
     private void ChangeMode(CalendarViewDisplayMode mode)
     {
+        ResetPreciseWheel();
         _mode = mode;
         DisplayModeChanged?.Invoke(mode);
         Invalidate();
@@ -73,6 +81,59 @@ public sealed partial class CalendarView : AwAUI.Controls.Control
         int index = (source.Year - 1) * 12 + source.Month - 1;
         return source.AddMonths(Math.Clamp(months, -index, 9999 * 12 - index - 1));
     }
+    private void ResetPreciseWheel()
+    {
+        _lastPreciseWheel = null;
+        _preciseWheelDistance = 0;
+        _preciseWheelPaged = false;
+    }
+
+    private int WheelPage(WheelEvent e)
+    {
+        if (!IsEnabled || e.DefaultPrevented) return 0;
+
+        // Windows Direct Manipulation provides explicit finger and inertia phases.
+        // Momentum can outlast the swipe; it must not create additional page changes.
+        if (e.MomentumPhase != ScrollPhase.None)
+        {
+            if (e.DeltaY != 0) e.PreventDefault();
+            return 0;
+        }
+
+        var phase = e.ScrollPhase;
+        if (phase is ScrollPhase.MayBegin or ScrollPhase.Began or ScrollPhase.Ended or ScrollPhase.Cancelled)
+            ResetPreciseWheel();
+        if (phase is ScrollPhase.MayBegin or ScrollPhase.Ended or ScrollPhase.Cancelled)
+        {
+            if (e.DeltaY != 0) e.PreventDefault();
+            return 0;
+        }
+
+        var dy = e.DeltaY;
+        if (!float.IsFinite(dy) || dy == 0) return 0;
+        if (!e.IsPrecise && phase == ScrollPhase.None)
+        {
+            ResetPreciseWheel();
+            e.PreventDefault();
+            return Math.Sign(dy); // Preserve a normal wheel notch as one calendar page.
+        }
+
+        // Browser and legacy Win32 streams often lack phases, so group closely-spaced
+        // packets as one gesture. Moving sideways should not count as a page swipe.
+        if (phase == ScrollPhase.None && (_lastPreciseWheel is not { } last ||
+            e.Timestamp < last || e.Timestamp - last >= PreciseWheelQuietTime))
+            ResetPreciseWheel();
+        _lastPreciseWheel = e.Timestamp;
+        if (Math.Abs(dy) <= Math.Abs(e.DeltaX)) return 0;
+        e.PreventDefault();
+        if (_preciseWheelPaged) return 0;
+
+        _preciseWheelDistance += dy;
+        if (Math.Abs(_preciseWheelDistance) < PreciseWheelPageDistance) return 0;
+        _preciseWheelPaged = true;
+        return Math.Sign(_preciseWheelDistance);
+    }
+
     protected override Node Build()
     {
         var cursor = Clamp(_cursor ?? DisplayDate ?? (Selection.Count == 0 ? DateTime.Today : Selection[0]));
@@ -94,7 +155,11 @@ public sealed partial class CalendarView : AwAUI.Controls.Control
             EditorField.ActionButton("⌄", "下一页", () => Move(1), !IsEnabled || last >= Upper)] }] }, "afu-calendar");
         root.AriaLabel = AriaLabel ?? title;
         var grid = new Div { Class = "afu-calendar-grid", Role = Role.Grid, Key = $"{first.Ticks}-{span}" };
-        grid.OnWheel = e => { if (IsEnabled && e.DeltaY != 0) { e.PreventDefault(); Move(Math.Sign(e.DeltaY)); } };
+        grid.OnWheel = e =>
+        {
+            var direction = WheelPage(e);
+            if ((direction > 0 && last < Upper) || (direction < 0 && first > Lower)) Move(direction);
+        };
         grid.OnKeyDown = e =>
         {
             if (!IsEnabled) return;

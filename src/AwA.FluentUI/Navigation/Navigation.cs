@@ -41,17 +41,32 @@ internal static class NavParts
     };
 }
 
-public enum NavigationTransition { Entrance, DrillIn, SlideLeft, SlideRight, Suppress }
+public enum NavigationTransition { Entrance, DrillIn, SlideLeft, SlideRight, Suppress, SlideUp, Common, Continuum }
 
-/// <summary>History entries keep their actual pages, including component state, on back and forward.</summary>
+/// <summary>Frame history remembers the transition used to enter each page.</summary>
 public sealed partial class Frame : Component
 {
-    private readonly Stack<Node> _back = new(), _forward = new();
+    private readonly record struct Visit(Node Page, NavigationTransition Arrival);
+    private readonly Stack<Visit> _back = new(), _forward = new();
     private Node? _current;
-    private string _effect = "none";
+    private NavigationTransition _arrival = NavigationTransition.Suppress;
+    private NavigationTransition _effect = NavigationTransition.Suppress;
+    private bool _backward;
+
     public Frame() { }
     public Frame(Node page) => _current = page;
-    public Node? Content { get => _current; set { if (value != _current) { _current = value; Invalidate(); } } }
+    public Node? Content
+    {
+        get => _current;
+        set
+        {
+            if (ReferenceEquals(value, _current)) return;
+            _current = value;
+            _arrival = _effect = NavigationTransition.Suppress;
+            _backward = false;
+            Invalidate();
+        }
+    }
     public bool CanGoBack => _back.Count > 0;
     public bool CanGoForward => _forward.Count > 0;
     public int BackStackDepth => _back.Count;
@@ -60,24 +75,23 @@ public sealed partial class Frame : Component
     public NavigationTransition Transition { get; set; } = NavigationTransition.Entrance;
     public bool IsNavigationStackEnabled { get; set; } = true;
     public void ClearHistory() { _back.Clear(); _forward.Clear(); }
-    public bool Navigate(Node page, NavigationTransition? transition = null) => Commit(page, null, _back, transition ?? Transition);
-    public bool GoBack() => CanGoBack && Commit(_back.Peek(), _back, _forward, Transition == NavigationTransition.Suppress ? Transition : NavigationTransition.SlideRight);
-    public bool GoForward() => CanGoForward && Commit(_forward.Peek(), _forward, _back, Transition);
+    public bool Navigate(Node page, NavigationTransition? transition = null)
+        => Commit(new(page, transition ?? Transition), null, _back, backward: false);
+    public bool GoBack() => CanGoBack && Commit(_back.Peek(), _back, _forward, backward: true);
+    public bool GoForward() => CanGoForward && Commit(_forward.Peek(), _forward, _back, backward: false);
 
-    private bool Commit(Node page, Stack<Node>? from, Stack<Node> to, NavigationTransition transition)
+    private bool Commit(Visit target, Stack<Visit>? from, Stack<Visit> to, bool backward)
     {
-        ArgumentNullException.ThrowIfNull(page);
-        if (_current == page || Navigating?.Invoke(page) == false) return false;
-        if (from != null) from.Pop(); else _forward.Clear();
-        if (_current != null && IsNavigationStackEnabled) to.Push(_current);
-        _effect = transition switch
-        {
-            NavigationTransition.DrillIn => "drill", NavigationTransition.SlideLeft => "left",
-            NavigationTransition.SlideRight => "right", NavigationTransition.Suppress => "none", _ => "enter"
-        };
-        _current = page;
+        ArgumentNullException.ThrowIfNull(target.Page);
+        if (ReferenceEquals(_current, target.Page) || Navigating?.Invoke(target.Page) == false) return false;
+        if (from is not null) from.Pop(); else _forward.Clear();
+        if (_current is not null && IsNavigationStackEnabled) to.Push(new(_current, _arrival));
+        _effect = backward ? _arrival : target.Arrival;
+        _arrival = target.Arrival;
+        _backward = backward;
+        _current = target.Page;
         Invalidate();
-        Navigated?.Invoke(page);
+        Navigated?.Invoke(target.Page);
         return true;
     }
 
@@ -88,7 +102,10 @@ public sealed partial class Frame : Component
             if (!e.DefaultPrevented && e.Modifiers == KeyModifiers.Alt &&
                 ((e.Key == "ArrowLeft" && GoBack()) || (e.Key == "ArrowRight" && GoForward()))) e.PreventDefault();
         },
-        Children = [NavParts.Page(Content, Content ?? (object)"empty", _effect)]
+        Children = [new NavigationPageHost
+        {
+            PageKey = Content ?? (object)"empty", Content = Content, Effect = _effect, Backward = _backward,
+        }]
     };
 }
 

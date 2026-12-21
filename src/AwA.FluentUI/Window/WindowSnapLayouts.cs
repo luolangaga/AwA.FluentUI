@@ -59,7 +59,7 @@ public static class WindowSnapLayouts
     /// The caption strip uses WinUI metrics: 46 DIP per button, maximum is the middle of the three
     /// (minimize / maximize / close).
     /// </summary>
-    public static Rect ComputeMaximizeRect(int clientWidth, int titleBarHeight, double scale, double buttonWidth = 46)
+    public static Rect ComputeMaximizeRect(int clientWidth, int titleBarHeight, double scale, double buttonWidth = FluentTitleBar.DefaultCaptionButtonWidth)
     {
         int button = Math.Max(1, (int)Math.Round(buttonWidth * scale));
         int strip = button * 3;
@@ -71,7 +71,7 @@ public static class WindowSnapLayouts
     public static bool Attach(IntPtr hwnd, Action maximize, Func<Rect> buttonRect)
         => Attach(hwnd, maximize, buttonRect, null);
 
-    internal static bool Attach(IntPtr hwnd, Action maximize, Func<Rect> buttonRect, Func<bool>? resizeEnabled)
+    internal static bool Attach(IntPtr hwnd, Action maximize, Func<Rect> buttonRect, Func<bool>? resizeEnabled, bool drawsCaptionButtons = false)
     {
         if (hwnd == IntPtr.Zero || !OperatingSystem.IsWindows()) return false;
         if (s_entries.ContainsKey(hwnd)) return true;
@@ -82,7 +82,7 @@ public static class WindowSnapLayouts
         };
         if (!SetWindowSubclass(hwnd, s_proc, (IntPtr)entry.Id, IntPtr.Zero)) return false;
         s_entries[hwnd] = entry;
-        EnsureCaptionStyles(hwnd);
+        EnsureCaptionStyles(hwnd, drawsCaptionButtons);
         return true;
     }
 
@@ -112,7 +112,7 @@ public static class WindowSnapLayouts
         static string Flag(long value, long mask, string name) => (value & mask) != 0 ? name : "";
         var styles = string.Join(" ", new[]
         {
-            Flag(style, 0x00C00000, "WS_CAPTION"), Flag(style, 0x00040000, "WS_THICKFRAME"),
+            ((style & 0x00C00000) == 0x00C00000 ? "WS_CAPTION" : ""), Flag(style, 0x00040000, "WS_THICKFRAME"),
             Flag(style, 0x00010000, "WS_MAXIMIZEBOX"), Flag(style, 0x00020000, "WS_MINIMIZEBOX"),
             Flag(style, 0x00080000, "WS_SYSMENU"), Flag(style, 0x80000000, "WS_POPUP"),
             Flag(exStyle, WS_EX_TOOLWINDOW, "WS_EX_TOOLWINDOW"),
@@ -124,16 +124,19 @@ public static class WindowSnapLayouts
     /// Adds the caption frame styles needed for snapping while the app keeps drawing the whole client area.
     /// Safe to call repeatedly.
     /// </summary>
-    public static bool EnsureCaptionStyles(IntPtr hwnd)
+    public static bool EnsureCaptionStyles(IntPtr hwnd) => EnsureCaptionStyles(hwnd, false);
+
+    static bool EnsureCaptionStyles(IntPtr hwnd, bool drawsCaptionButtons)
     {
         if (hwnd == IntPtr.Zero || !OperatingSystem.IsWindows()) return false;
         long style = GetWindowLongPtr(hwnd, StyleIndex).ToInt64();
         const long ThickFrame = 0x00040000, MaximizeBox = 0x00010000, MinimizeBox = 0x00020000, SysMenu = 0x00080000;
         const long Popup = 0x80000000L;
-        // Restore the shell capabilities without drawing a second title bar:
-        // the subclass is already installed and owns WM_NCCALCSIZE.
+        // The subclass supplies geometry and HTMAXBUTTON. Keep resizing and system-menu
+        // styles, but do not ask DWM to draw a second set of buttons behind ours.
         const long Caption = 0x00C00000;
-        long wanted = (style & ~Popup) | Caption | ThickFrame | MaximizeBox | MinimizeBox | SysMenu;
+        long wanted = (style & ~(Popup | Caption)) | ThickFrame | MaximizeBox | MinimizeBox | SysMenu;
+        if (!drawsCaptionButtons) wanted |= Caption;
         if (wanted == style) return true;
         SetWindowLongPtr(hwnd, StyleIndex, (IntPtr)wanted);
         SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0027 /*NOMOVE|NOSIZE|NOZORDER|NOACTIVATE|FRAMECHANGED*/);

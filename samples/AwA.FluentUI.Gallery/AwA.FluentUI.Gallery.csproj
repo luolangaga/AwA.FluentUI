@@ -7,6 +7,7 @@
     <AssemblyName>AwA.FluentUI.Gallery</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks Condition="'$(TargetFramework)' == 'net10.0-browser'">true</AllowUnsafeBlocks>
     <DefineConstants Condition="'$(TargetFramework)' == 'net10.0-browser'">$(DefineConstants);BROWSER</DefineConstants>
     <DefineConstants Condition="'$(TargetFramework)' != 'net10.0-browser'">$(DefineConstants);DESKTOP</DefineConstants>
   </PropertyGroup>
@@ -17,18 +18,24 @@
     <InternalsVisibleTo Include="AwA.FluentUI.Tests" />
     <InternalsVisibleTo Include="AwA.FluentUI.Gallery.Desktop" />
     <InternalsVisibleTo Include="AwA.FluentUI.Gallery.Browser" />
+    <InternalsVisibleTo Include="AwAUIApp" />
     <ProjectReference Include="../../src/AwA.FluentUI/AwA.FluentUI.csproj" />
     <ProjectReference Include="../../vendor/Generator/AwAUI.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <!-- WebAssembly cannot enumerate OS fonts: the browser host embeds this subset. -->
-    <EmbeddedResource Include="../AwA.FluentUI.Docs/Assets/NotoSansSC-Subset.ttf" LogicalName="AwA.FluentUI.Gallery.NotoSansSC-Subset.ttf" />
-    <EmbeddedResource Include="../AwA.FluentUI.Docs/Assets/WinUIOnWebFluentIcons.ttf" LogicalName="AwA.FluentUI.Gallery.WinUIOnWebFluentIcons.ttf" />
-    <!-- Content flows to the referencing host so both executables find the artwork. -->
-    <Content Include="Shell/Assets/**/*" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../../licenses/**/*" Link="licenses/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Shell/Assets/NotoSansSC-Gallery.ttf" LogicalName="AwA.FluentUI.Gallery.NotoSansSC-Subset.ttf" />
+    <EmbeddedResource Include="Shell/Assets/WinUIOnWebFluentIcons.ttf" LogicalName="AwA.FluentUI.Gallery.WinUIOnWebFluentIcons.ttf" />
+    <!-- Browser artwork is packaged with the WASM assembly; desktop keeps file-backed artwork. -->
+    <Content Include="Shell/Assets/**/*" CopyToOutputDirectory="PreserveNewest"
+             Exclude="Shell/Assets/NotoSansSC-Gallery.ttf*;Shell/Assets/WinUIOnWebFluentIcons.ttf" Condition="'$(TargetFramework)' != 'net10.0-browser'" />
+    <EmbeddedResource Include="Shell/Assets/ControlImages/*.png;Shell/Assets/AppIcon-192.png;Shell/Assets/TubaHome-hero-*.jpg">
+      <LogicalName>AwA.Gallery.Art/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <Content Include="../../licenses/**/*" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Desktop-only demos: camera capture and the native media backend. -->
   <ItemGroup Condition="'$(TargetFramework)' != 'net10.0-browser'">
     <PackageReference Include="FlashCap" Version="1.14.0" />
   </ItemGroup>
+  <Import Project="../AwA.FluentUI.QuickStart/SharedExample.props" />
 </Project>

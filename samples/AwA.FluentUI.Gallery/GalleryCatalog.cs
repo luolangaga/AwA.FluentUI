@@ -2,7 +2,7 @@ using AwAUI.UI;
 
 namespace AwA.FluentUI.Gallery;
 
-public sealed record GalleryEntry(string Category, string Name, string Description, Func<Node> Create, string Code);
+public sealed record GalleryEntry(string Category, string Name, string Description, Func<Node> Create, string Code, string? MarkupCode = null);
 
 public static class GalleryCatalog
 {

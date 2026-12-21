@@ -59,8 +59,6 @@ src/AwA.FluentUI/            组件库
   Window/                    DWM 窗口外观（Mica / 圆角 / 深色标题栏）、系统主题与强调色
   Visuals/Resources/         上游 9 套动画图标 + Gallery 标志的逐帧矢量资源
 samples/AwA.FluentUI.Gallery/  原生 Gallery（导航、搜索、主题切换、复制代码、收藏）
-samples/AwA.FluentUI.Docs/     官方文档站（同一套库编译成 WebAssembly，无 JS 框架）
-samples/AwA.FluentUI.Docs.Core/ 文档内容（net10.0，可在测试中无窗口渲染验证）
 tests/AwA.FluentUI.Tests/      覆盖、渲染、动效与交互回归测试
 vendor/Generator/              AwAUI 组件属性生成器（源码引入，MIT）
 licenses/                      上游许可与第三方声明
@@ -83,22 +81,22 @@ dotnet run --project samples/AwA.FluentUI.Gallery
 - 支持 `--software` 强制软件渲染。
 - 左侧按分类浏览，顶部搜索（`Ctrl+F`）、前进/后退（`Alt+←/→`）、明暗主题切换；详情页可直接运行示例并复制 C# 代码。
 
-## 官方文档站
+## 浏览器 Gallery 与内置教程
 
-文档站用**这套库自身**构建：`.NET WebAssembly` + `AwAUI.Browser`，页面由 AwAUI 的原生节点树渲染，没有 HTML 组件库、没有 JS 框架，也没有 WebView。
+浏览器 Gallery 基于 .NET WebAssembly 和 AwAUI.Browser，运行同一套 Gallery 原生控件。
 
 ```powershell
-dotnet publish samples/AwA.FluentUI.Docs -c Release -o artifacts/docs-web
-node tools/serve.mjs artifacts/docs-web/wwwroot 5178   # http://127.0.0.1:5178/
+dotnet publish samples/AwA.FluentUI.Gallery.Browser -c Release -o artifacts/gallery-web
+node tools/serve.mjs artifacts/gallery-web/wwwroot 5178   # http://127.0.0.1:5178/
 ```
 
-内容：概览、安装、快速开始、主题与外观、动效、无边框窗口、实时演示、一致性说明、控件目录（315 个公开类型，可搜索、可深链接 `?page=…`）、Gallery 说明、许可与致谢。站内“实时演示”页运行的就是与桌面端相同的控件代码。
+首页的「快速开始」包含运行步骤、可操作示例、可复制源码和 AI Skill 使用说明。
 
-WebAssembly 无法枚举系统字体，站点内嵌两份字体：正文 Noto Sans SC 子集（SIL OFL 1.1），图标 WinUIOnWeb Fluent Icons（MIT）。子集按 `samples/AwA.FluentUI.Docs*` 里实际出现的字符生成，改文案后必须重新生成，否则新字会变成方框：
+浏览器 Gallery 内嵌 Noto Sans SC 正文子集（SIL OFL 1.1）和 WinUIOnWeb Fluent Icons（MIT）。更新 Gallery 或共享示例的文案后重新生成字体：
 
 ```powershell
 node tools/collect-chars.mjs
-python tools/subset-font.py artifacts/NotoSansSC-Regular.ttf artifacts/docs-chars.txt samples/AwA.FluentUI.Docs/Assets/NotoSansSC-Subset.ttf
+python tools/subset-font.py artifacts/NotoSansSC-Regular.ttf artifacts/gallery-chars.txt samples/AwA.FluentUI.Gallery/Shell/Assets/NotoSansSC-Gallery.ttf
 ```
 
 测试 `FontCoverageTests` 会比对当前文案与字体覆盖，缺字直接失败。
@@ -149,7 +147,7 @@ Release 版 Gallery 冷启动约 **235 MB 工作集 / 191 MB 私有**（`dotnet 
 | 文档文章 | 11 | 概览、安装、快速开始、主题、动效、窗口、演示、一致性、控件目录、Gallery、许可 |
 | 回归测试 | 141 | 覆盖、渲染、动效、交互、样式解析、文档文章渲染 |
 
-回归测试会校验：上游组件名都有公开类型和示例、所有动画帧可解析、示例在 headless 渲染管线中可挂载/卸载、40+ 项交互断言、样式表解析零诊断、文档站每篇文章都能渲染，以及**原生 CSS 过渡确实逐帧插值**（对比过渡开始、中间、结束三帧的像素）。
+回归测试会校验：上游组件名都有公开类型和示例、所有动画帧可解析、示例在 headless 渲染管线中可挂载/卸载、40+ 项交互断言、样式表解析零诊断、Gallery 教程可操作，以及**原生 CSS 过渡确实逐帧插值**（对比过渡开始、中间、结束三帧的像素）。
 
 ```powershell
 dotnet test tests/AwA.FluentUI.Tests -c Release

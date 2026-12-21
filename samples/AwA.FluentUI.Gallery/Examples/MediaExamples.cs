@@ -78,7 +78,7 @@ internal static partial class MediaExamples
             _picking.Value = false;
             _testMuted?.Dispose();
             _testMuted = null;
-            _source.Peek()?.Stream?.Dispose();
+            ReleaseSource(_source.Peek());
             _source.Value = null;
         }
         protected override Node Build()
@@ -102,12 +102,15 @@ internal static partial class MediaExamples
         {
             var root = Root;
             if (root == null || _picking.Peek()) return;
-            var picker = root.StorageProvider;
+            #if !BROWSER
+            var picker = root.Platform.Files;
             if (picker == null)
             {
                 _message.Value = "当前平台没有可用的文件选择器";
                 return;
             }
+
+            #endif
 
             var dispatcher = root.Host?.Dispatcher;
             int generation = ++_pickGeneration;
@@ -116,6 +119,16 @@ internal static partial class MediaExamples
             string? name = null;
             try
             {
+                #if BROWSER
+                var payload = await PickBrowserMedia();
+                if (payload.Length != 0)
+                {
+                    using var picked = System.Text.Json.JsonDocument.Parse(payload);
+                    name = picked.RootElement[0].GetString();
+                    if (picked.RootElement[1].GetString() is { } url && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == "blob")
+                        source = MediaSource.FromUri(uri);
+                }
+                #else
                 var types = new FilePickerFileType("媒体文件");
                 foreach (var (extension, mime) in MediaTypes)
                 {
@@ -130,6 +143,7 @@ internal static partial class MediaExamples
                     source = await OpenSourceAsync(selected).ConfigureAwait(false);
                     name = selected.Name;
                 }
+                #endif
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -141,7 +155,7 @@ internal static partial class MediaExamples
             {
                 if (generation != _pickGeneration || !ReferenceEquals(root, Root))
                 {
-                    source?.Stream?.Dispose();
+                    ReleaseSource(source);
                     return;
                 }
                 _picking.Value = false;
@@ -149,8 +163,8 @@ internal static partial class MediaExamples
                 {
                     var previous = _source.Peek();
                     _source.Value = source;
-                    if (previous?.Stream is { } stream)
-                        root.RequestAfterLayout(stream.Dispose);
+                    if (previous is not null)
+                        root.RequestAfterLayout(() => ReleaseSource(previous));
                 }
                 if (name != null) _message.Value = name;
             }
@@ -158,6 +172,22 @@ internal static partial class MediaExamples
             else dispatcher.Post(Complete);
         }
 
+        static void ReleaseSource(MediaSource? source)
+        {
+            source?.Stream?.Dispose();
+            #if BROWSER
+            if (source?.Uri is { Scheme: "blob" } uri) ReleaseBrowserMedia(uri.AbsoluteUri);
+            #endif
+        }
+
+        #if BROWSER
+        [System.Runtime.InteropServices.JavaScript.JSImport("globalThis.__awaPickMedia")]
+        [return: System.Runtime.InteropServices.JavaScript.JSMarshalAs<System.Runtime.InteropServices.JavaScript.JSType.Promise<System.Runtime.InteropServices.JavaScript.JSType.String>>]
+        private static partial Task<string> PickBrowserMedia();
+
+        [System.Runtime.InteropServices.JavaScript.JSImport("globalThis.__awaReleaseMedia")]
+        private static partial void ReleaseBrowserMedia(string url);
+        #else
         static readonly (string Extension, string Mime)[] MediaTypes =
         [
             (".mp4", "video/mp4"), (".m4v", "video/mp4"), (".wmv", "video/x-ms-wmv"),
@@ -181,6 +211,7 @@ internal static partial class MediaExamples
             try { return MediaSource.FromStream(stream, mime, file.Name); }
             catch { stream.Dispose(); throw; }
         }
+        #endif
     }
 
     sealed partial class CameraDemo : Component

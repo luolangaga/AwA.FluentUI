@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AwA.FluentUI.Tests" />
+    <InternalsVisibleTo Include="AwA.FluentUI.Gallery" />
     <ProjectReference Include="../../vendor/Generator/AwAUI.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <EmbeddedResource Include="**/*.css;Visuals/Resources/*" Exclude="bin/**;obj/**" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />

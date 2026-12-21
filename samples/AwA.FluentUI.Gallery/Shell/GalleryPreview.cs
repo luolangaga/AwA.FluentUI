@@ -9,10 +9,10 @@ internal sealed partial class GalleryPreview(GalleryEntry entry) : UI.Component
     protected override UI.Node Build() => entry.Create();
 }
 
-internal sealed partial class GallerySource(string code) : UI.Component
+internal sealed partial class GallerySource(string code, string title = "C# 示例代码", bool defaultExpanded = true, string copyLabel = "复制代码", bool wrap = false) : UI.Component
 {
     readonly UI.State<string> _feedback = new("");
-    readonly UI.State<bool> _expanded = new(true);
+    readonly UI.State<bool> _expanded = new(defaultExpanded);
     IDisposable? _clear;
     protected override void OnUnmount() => _clear?.Dispose();
 
@@ -41,16 +41,16 @@ internal sealed partial class GallerySource(string code) : UI.Component
                 {
                     Class = "gal-action gal-source-toggle", OnClick = _ => _expanded.Value = !_expanded.Value,
                     Attributes = { ["aria-expanded"] = _expanded.Value ? "true" : "false" },
-                    Children = [Symbol(_expanded.Value ? "\uE70E" : "\uE70D"), new UI.Text("C# 示例代码")]
+                    Children = [Symbol(_expanded.Value ? "\uE70E" : "\uE70D"), new UI.Text(title)]
                 },
                 new UI.Button
                 {
-                    Class = "gal-action gal-copy", AriaLabel = "复制代码", OnClick = e => _ = CopyAsync(),
+                    Class = "gal-action gal-copy", AriaLabel = copyLabel, OnClick = e => _ = CopyAsync(),
                     Children = [new CopyFeedbackIcon { Size = 18, State = _feedback.Value == "已复制" ? "Copied" : "Normal" },
-                        new UI.Text(_feedback.Value.Length == 0 ? "复制代码" : _feedback.Value) { Attributes = { ["aria-live"] = "polite" } }]
+                        new UI.Text(_feedback.Value.Length == 0 ? copyLabel : _feedback.Value) { Attributes = { ["aria-live"] = "polite" } }]
                 }
             ] },
-            _expanded.Value ? new UI.Div { Class = "gal-code-area", Children = [new UI.Text(code) { Class = "gal-code" }] } : null
+            _expanded.Value ? new UI.Div { Class = "gal-code-area", Children = [new UI.Text(code) { Class = wrap ? "gal-code gal-code-wrap" : "gal-code" }] } : null
         ]
     };
 }

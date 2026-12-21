@@ -9,7 +9,7 @@ namespace AwAUI.CodeGen;
 /// 组件 Props 与手写胶水方法的共享 Roslyn 符号契约（利用 C# 15 旧运行时 <c>netstandard2.0</c> 上的非虚 <c>static</c> 接口成员，
 /// 同时供 <c>AwAUI.Generators</c> 与 <c>AwAUI.Markup.Generator</c> 静态调用，消除两套源生成器的重复符号规则）。
 /// </summary>
-internal interface IComponentSymbolContract
+internal static class ComponentSymbolContract
 {
     public const int GluePropsEqual = 1;
     public const int GlueAdoptProps = 2;

@@ -854,4 +854,635 @@ public sealed class InputBehaviorTests
 
 
 
+
+    [Fact]
+    public void MenuBarDownwardRevealMovesThePresenterWithTheContent()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New"), new MenuFlyoutItem("Open"),
+                new MenuFlyoutItem("Save"), new MenuFlyoutItem("Exit"))));
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        ctx.Root.SetStyleOverride("background-color", "#224466");
+        ctx.Host.RunFrame();
+        using var before = ctx.Host.CaptureSnapshot() ?? throw new InvalidOperationException("Missing pre-open frame");
+        ctx.Click(Assert.Single(ctx.AllByClass("fl-menu-heading")));
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        var menu = Assert.Single(ctx.AllByClass("aw-menu-content"));
+        Assert.Equal("bottom", menu.GetAttribute("data-side"));
+        var atStart = menu.GetBoundingClientRect();
+        var startAnchor = atStart.Y + menu.ComputedStyle!.ClipPath.InsetTop.Resolve((float)atStart.Height);
+        clock.Advance(TimeSpan.FromMilliseconds(55));
+        ctx.Host.RunFrame();
+        var inMotion = menu.GetBoundingClientRect();
+        var movingClip = menu.ComputedStyle!.ClipPath;
+        Assert.NotEmpty(movingClip.InsetRadii);
+        var movingAnchor = inMotion.Y + movingClip.InsetTop.Resolve((float)inMotion.Height);
+        using var midway = ctx.Host.CaptureSnapshot() ?? throw new InvalidOperationException("Missing intermediate frame");
+        clock.Advance(TimeSpan.FromMilliseconds(280));
+        ctx.Host.RunFrame();
+        var settled = menu.GetBoundingClientRect();
+        Assert.InRange(settled.Y - atStart.Y, settled.Height * .43f, settled.Height * .51f);
+        const double progress = 55d / 250d;
+        var expected = (settled.Y - atStart.Y) * (1d - 3d * Math.Pow(progress, 2d / 3d) + 2d * progress);
+        Assert.InRange((settled.Y - inMotion.Y) - expected, -1.5, 1.5);
+        Assert.InRange(startAnchor - settled.Y, -1, 1);
+        Assert.InRange(movingAnchor - settled.Y, -1, 1);
+
+        // Real software-rendered pixels: the anchored region is painted from
+        // the intermediate frame, but the unrevealed lower area is untouched.
+        using var after = ctx.Host.CaptureSnapshot() ?? throw new InvalidOperationException("Missing settled frame");
+        int x = (int)(settled.X + settled.Width - 15);
+        int yVisible = (int)(settled.Y + 16);
+        int yLater = (int)((inMotion.Y + inMotion.Height + settled.Y + settled.Height) / 2);
+        Assert.True(Distance(before, midway, x, yVisible) > 30);
+        Assert.True(Distance(before, after, x, yLater) > 30);
+        Assert.InRange(Distance(before, midway, x, yLater), 0, 5);
+        Assert.NotEmpty(menu.ComputedStyle!.ClipPath.InsetRadii);
+        Assert.InRange(Distance(before, after, (int)Math.Ceiling(settled.X),
+            (int)Math.Ceiling(settled.Y)), 0, 8);
+
+        static int Distance(AwAUI.Graphics.Bitmap a, AwAUI.Graphics.Bitmap b, int x, int y)
+        {
+            var aa = a.GetRow(y);
+            var bb = b.GetRow(y);
+            int i = x * 4;
+            return Math.Abs(aa[i] - bb[i]) + Math.Abs(aa[i + 1] - bb[i + 1]) +
+                Math.Abs(aa[i + 2] - bb[i + 2]);
+        }
+    }
+
+    [Fact]
+    public void MenuBarTopLevelRevealsWithoutEntranceFadeAndEarlyEscapeKeepsItsPosition()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New"), new MenuFlyoutItem("Save")),
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy"))));
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        var headings = ctx.AllByClass("fl-menu-heading");
+        Assert.Equal(2, headings.Count);
+        ctx.Click(headings[0]);
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        var menu = Assert.Single(ctx.AllByClass("aw-menu-content"), p => p.GetAttribute("data-state") == "open");
+        clock.Advance(TimeSpan.FromMilliseconds(32));
+        ctx.Host.RunFrame();
+        var opacity = menu.ComputedStyle!.Opacity;
+        var y = menu.GetBoundingClientRect().Y;
+        Assert.Equal(1f, opacity);
+        Assert.Contains("fl-menubar-reveal", menu.ComputedStyle.AnimationName);
+
+        ctx.Key(PhysicalKey.Escape, "Escape");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", headings[0].GetAttribute("aria-expanded"));
+        var closing = Assert.Single(ctx.AllByClass("aw-menu-content"), p => p.GetAttribute("data-state") == "closed");
+        Assert.Equal("true", closing.GetAttribute("aria-hidden"));
+        Assert.InRange(closing.ComputedStyle!.Opacity, opacity - 0.02f, opacity + 0.02f);
+        Assert.InRange(closing.GetBoundingClientRect().Y, y - 0.05f, y + 0.05f);
+        clock.Advance(TimeSpan.FromMilliseconds(40));
+        ctx.Host.RunFrame();
+        Assert.InRange(closing.ComputedStyle.Opacity, 0.15f, 0.85f);
+        clock.Advance(TimeSpan.FromMilliseconds(120));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        Assert.Same(headings[0], ctx.Host.Root.FocusManager.FocusedElement);
+    }
+
+    [Fact]
+    public void MenuBarClosedHeadingsMoveFocusWithoutOpeningAndDownOpensTheNewOwner()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New")),
+            new MenuBarItem("Disabled", new MenuFlyoutItem("Hidden")) { IsEnabled = false },
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy")),
+            new MenuBarItem("Help", new MenuFlyoutItem("About"))), reduceMotion: true);
+        var headings = ctx.AllByClass("fl-menu-heading");
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        Assert.Same(headings[0], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        Assert.Same(headings[0], ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        ctx.Key(PhysicalKey.ArrowLeft, "ArrowLeft");
+        Assert.Same(headings[3], ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        Assert.Equal("true", headings[3].GetAttribute("aria-expanded"));
+        ctx.Key(PhysicalKey.Escape, "Escape");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Same(headings[3], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        Assert.Same(headings[0], ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+    }
+
+    [Fact]
+    public void MenuBarOnlyEnabledHeadingDoesNotOpenOnHorizontalArrows()
+    {
+        using var ctx = Mount(new MenuBar(new MenuBarItem("File", new MenuFlyoutItem("New"))),
+            reduceMotion: true);
+        var heading = Assert.Single(ctx.AllByClass("fl-menu-heading"));
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        ctx.Key(PhysicalKey.ArrowLeft, "ArrowLeft");
+        Assert.Same(heading, ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        Assert.Equal("true", heading.GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public void MenuBarParentAndCascadeRetainRoundedClipsWithReducedMotion()
+    {
+        using var ctx = Mount(new MenuBar(new MenuBarItem("File",
+            new MenuFlyoutSubItem("Recent", new MenuFlyoutItem("Draft")))), reduceMotion: true);
+        ctx.Root.SetStyleOverride("background-color", "#224466");
+        ctx.Host.RunFrame();
+        using var before = ctx.Host.CaptureSnapshot() ?? throw new InvalidOperationException("Missing baseline frame");
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var popups = ctx.AllByClass("aw-menu-content");
+        Assert.Equal(2, popups.Count);
+        Assert.All(popups, popup =>
+        {
+            Assert.NotEmpty(popup.ComputedStyle!.ClipPath.InsetRadii);
+            Assert.Equal(0, popup.ComputedStyle.ClipPath.InsetTop.Resolve(100));
+        });
+
+        var cascade = Assert.Single(popups, popup => popup.Children.Any(
+            child => child.ClassName.Contains("fl-menubar-cascade-entry")));
+        var bounds = cascade.GetBoundingClientRect();
+        using var after = ctx.Host.CaptureSnapshot() ?? throw new InvalidOperationException("Missing cascade frame");
+        int y = (int)Math.Ceiling(bounds.Top);
+        int x = (int)Math.Floor(bounds.Right - 1);
+        Assert.InRange(PixelDelta(x, y), 0, 8);
+        Assert.True(PixelDelta(x - 16, y + 12) > 30);
+
+        int PixelDelta(int px, int py)
+        {
+            var a = before.GetRow(py);
+            var b = after.GetRow(py);
+            int i = px * 4;
+            return Math.Abs(a[i] - b[i]) + Math.Abs(a[i + 1] - b[i + 1]) + Math.Abs(a[i + 2] - b[i + 2]);
+        }
+    }
+
+    [Fact]
+    public void MenuBarKeyboardSwitchesHeadingsAndEscapeReturnsToTheCurrentOwner()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New"), new MenuFlyoutItem("Save")),
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy"))), reduceMotion: true);
+        var headings = ctx.AllByClass("fl-menu-heading");
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        Assert.Same(headings[0], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", headings[0].GetAttribute("aria-expanded"));
+        Assert.Equal("true", headings[1].GetAttribute("aria-expanded"));
+        Assert.Single(ctx.AllByClass("aw-menu-content"));
+        ctx.Key(PhysicalKey.Escape, "Escape");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", headings[1].GetAttribute("aria-expanded"));
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        Assert.Same(headings[1], ctx.Host.Root.FocusManager.FocusedElement);
+    }
+
+    [Fact]
+    public void MenuBarKeyboardWrapsAcrossDisabledHeadingAndKeepsTheMenuOpen()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("Open")),
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy")),
+            new MenuBarItem("Help", new MenuFlyoutItem("About")),
+            new MenuBarItem("Disabled", new MenuFlyoutItem("Hidden")) { IsEnabled = false }), reduceMotion: true);
+        var headings = ctx.AllByClass("fl-menu-heading");
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+
+        ctx.Key(PhysicalKey.ArrowLeft, "ArrowLeft");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", headings[0].GetAttribute("aria-expanded"));
+        Assert.Equal("true", headings[2].GetAttribute("aria-expanded"));
+
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", headings[2].GetAttribute("aria-expanded"));
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+        Assert.Single(ctx.AllByClass("aw-menu-content"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MenuBarHoverStaysClosedAndInitialPressOpensOnlyOnce(bool holdMouse)
+    {
+        var openEvents = new List<bool>();
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New")) { IsOpenChanged = openEvents.Add },
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy"))), reduceMotion: true);
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        var headings = ctx.AllByClass("fl-menu-heading");
+        var first = headings[0].GetBoundingClientRect().Center;
+
+        void Send(RawPointerEventType kind, PointerButtons held, PointerButtons changed)
+        {
+            ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(kind, PointerType.Mouse,
+                1, first, held, changed, KeyModifiers.None, clock.Now));
+            for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        }
+
+        Send(RawPointerEventType.Move, PointerButtons.None, PointerButtons.None);
+        if (holdMouse)
+        {
+            Send(RawPointerEventType.Down, PointerButtons.Left, PointerButtons.Left);
+            Assert.Equal([true], openEvents);
+            Assert.Single(ctx.AllByClass("aw-menu-content"));
+        }
+        clock.Advance(TimeSpan.FromMilliseconds(101));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal(holdMouse ? 1 : 0, openEvents.Count);
+        Assert.Equal(holdMouse ? 1 : 0, ctx.AllByClass("aw-menu-content").Count);
+        clock.Advance(TimeSpan.FromMilliseconds(249));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal(holdMouse ? 1 : 0, openEvents.Count);
+        if (holdMouse)
+        {
+            Send(RawPointerEventType.Up, PointerButtons.None, PointerButtons.Left);
+            Assert.Equal([true], openEvents);
+            Assert.Single(ctx.AllByClass("aw-menu-content"));
+        }
+        else
+        {
+            // Accessibility/keyboard activation still bypasses the mouse-press guard.
+            ctx.Click(headings[0]);
+        }
+        Assert.Equal([true], openEvents);
+        var second = headings[1].GetBoundingClientRect().Center;
+        ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Move,
+            PointerType.Mouse, 1, second, PointerButtons.None, PointerButtons.None,
+            KeyModifiers.None, clock.Now));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal([true, false], openEvents);
+        Assert.Equal("true", headings[1].GetAttribute("aria-expanded"));
+        Assert.Single(ctx.AllByClass("aw-menu-content"));
+    }
+
+    [Fact]
+    public void MenuBarPointerTransfersImmediatelyOnlyAfterAnInitialMenuIsOpen()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New")),
+            new MenuBarItem("Disabled", new MenuFlyoutItem("Hidden")) { IsEnabled = false },
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy"))));
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        var headings = ctx.AllByClass("fl-menu-heading");
+        Move(headings[2]);
+        Assert.Equal("false", headings[2].GetAttribute("aria-expanded"));
+        ctx.Click(headings[0]);
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+        Move(headings[1]);
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+        Move(headings[2]);
+        Assert.Equal("false", headings[0].GetAttribute("aria-expanded"));
+        Assert.Equal("true", headings[2].GetAttribute("aria-expanded"));
+
+        void Move(Element element)
+        {
+            ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Move,
+                PointerType.Mouse, 1, element.GetBoundingClientRect().Center,
+                PointerButtons.None, PointerButtons.None, KeyModifiers.None, clock.Now), element);
+            for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        }
+    }
+
+    [Fact]
+    public void MenuBarRapidPointerRoundTripLeavesOnlyTheCurrentPopupInteractive()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutItem("New")),
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy"))));
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        var headings = ctx.AllByClass("fl-menu-heading");
+        ctx.Click(headings[0]);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        clock.Advance(TimeSpan.FromMilliseconds(32));
+        ctx.Host.RunFrame();
+
+        Move(headings[1]);
+        Assert.Equal("true", headings[1].GetAttribute("aria-expanded"));
+        clock.Advance(TimeSpan.FromMilliseconds(24));
+        ctx.Host.RunFrame();
+        Move(headings[0]);
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+        Assert.Equal("false", headings[1].GetAttribute("aria-expanded"));
+        var live = Assert.Single(ctx.AllByClass("aw-menu-content"), p => p.GetAttribute("data-state") == "open");
+        Assert.Equal(headings[0].Id, live.GetAttribute("aria-labelledby"));
+        Assert.All(ctx.AllByClass("aw-menu-content").Where(p => !ReferenceEquals(live, p)),
+            closing => Assert.Equal("true", closing.GetAttribute("aria-hidden")));
+
+        clock.Advance(TimeSpan.FromMilliseconds(350));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Same(live, Assert.Single(ctx.AllByClass("aw-menu-content")));
+        Assert.Equal(1f, live.ComputedStyle!.Opacity);
+
+        void Move(Element element)
+        {
+            ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Move,
+                PointerType.Mouse, 1, element.GetBoundingClientRect().Center,
+                PointerButtons.None, PointerButtons.None, KeyModifiers.None, clock.Now), element);
+            for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MenuBarCascadeKeepsItsOwnRevealCadenceAndHonorsReducedMotion(bool reduceMotion)
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutSubItem("New", new MenuFlyoutItem("Plain Text Document")))),
+            reduceMotion);
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        var parent = Assert.Single(ctx.AllByClass("aw-menu-content"));
+        // Match the native recording: the parent is stationary before New opens.
+        clock.Advance(TimeSpan.FromMilliseconds(340));
+        ctx.Host.RunFrame();
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        var nested = Assert.Single(ctx.AllByClass("aw-menu-content"), p => !ReferenceEquals(p, parent));
+        Assert.Contains(nested.GetAttribute("data-side"), new[] { "left", "right" });
+        Assert.Equal(1f, nested.ComputedStyle!.Opacity);
+        if (reduceMotion)
+        {
+            Assert.DoesNotContain("fl-menubar-reveal", parent.ComputedStyle!.AnimationName);
+            Assert.DoesNotContain("fl-menubar-reveal", nested.ComputedStyle!.AnimationName);
+            Assert.Equal(1f, parent.ComputedStyle.Opacity);
+            Assert.Equal(1f, nested.ComputedStyle.Opacity);
+        }
+        else
+        {
+            Assert.Contains("fl-menubar-reveal", parent.ComputedStyle!.AnimationName);
+            Assert.Contains("fl-menubar-reveal", nested.ComputedStyle!.AnimationName);
+            Assert.True(parent.ComputedStyle.AnimationDuration[0] > 0);
+            Assert.Equal(275f / 250f, nested.ComputedStyle.AnimationDuration[0] /
+                parent.ComputedStyle.AnimationDuration[0], 3);
+            var start = nested.GetBoundingClientRect();
+            var anchor = start.Y + nested.ComputedStyle.ClipPath.InsetTop.Resolve((float)start.Height);
+            clock.Advance(TimeSpan.FromMilliseconds(320));
+            ctx.Host.RunFrame();
+            var settled = nested.GetBoundingClientRect();
+            Assert.InRange(settled.Y - start.Y, settled.Height * .69f, settled.Height * .76f);
+            Assert.InRange(anchor - settled.Y, -1, 1);
+        }
+    }
+
+    [Fact]
+    public void MenuBarSubmenuKeepsHorizontalKeysForItsOwnOpenAndClose()
+    {
+        using var ctx = Mount(new MenuBar(
+            new MenuBarItem("File", new MenuFlyoutSubItem("Send to", new MenuFlyoutItem("Archive"))),
+            new MenuBarItem("Edit", new MenuFlyoutItem("Copy"))), reduceMotion: true);
+        var headings = ctx.AllByClass("fl-menu-heading");
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var submenu = Assert.Single(ctx.AllByClass("fl-menubar-entry"));
+        Assert.Same(submenu, ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+        Assert.Equal("false", headings[1].GetAttribute("aria-expanded"));
+        Assert.Same(Assert.Single(ctx.AllByClass("fl-menubar-cascade-entry")), ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.ArrowLeft, "ArrowLeft");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Empty(ctx.AllByClass("fl-menubar-cascade-entry"));
+        Assert.Same(submenu, ctx.Host.Root.FocusManager.FocusedElement);
+        Assert.Equal("true", headings[0].GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public void MenuBarHomeEndAndKeyboardCommandsSkipDisabledRowsAndSeparators()
+    {
+        int selected = 0;
+        using var ctx = Mount(new MenuBar(new MenuBarItem("File",
+            new MenuFlyoutItem("Unavailable", () => selected = -1) { IsEnabled = false },
+            new MenuFlyoutItem("New", () => selected = 1),
+            new MenuFlyoutSeparator(),
+            new MenuFlyoutItem("Save", () => selected = 2))), reduceMotion: true);
+        var heading = Assert.Single(ctx.AllByClass("fl-menu-heading"));
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var entries = ctx.AllByClass("fl-menubar-entry");
+        Assert.Equal(3, entries.Count);
+        Assert.Same(entries[1], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.End, "End");
+        Assert.Same(entries[2], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.Home, "Home");
+        Assert.Same(entries[1], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.ArrowUp, "ArrowUp");
+        Assert.Same(entries[2], ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.Enter, "Enter");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal(2, selected);
+        Assert.Equal("false", heading.GetAttribute("aria-expanded"));
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+    }
+
+    [Fact]
+    public void MenuBarRadioChoiceSurvivesDismissalAndDoesNotChangeAnotherGroup()
+    {
+        var landscape = new RadioMenuFlyoutItem("Landscape", "Orientation");
+        var portrait = new RadioMenuFlyoutItem("Portrait", "Orientation", true);
+        var small = new RadioMenuFlyoutItem("Small icons", "Size", true);
+        var large = new RadioMenuFlyoutItem("Large icons", "Size");
+        using var ctx = Mount(new MenuBar(new MenuBarItem("View", landscape, portrait,
+            new MenuFlyoutSeparator(), small, large)), reduceMotion: true);
+        var heading = Assert.Single(ctx.AllByClass("fl-menu-heading"));
+        ctx.Click(heading);
+        ctx.Click(ctx.AllByClass("fl-menubar-entry")[0]);
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Equal("false", heading.GetAttribute("aria-expanded"));
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        ctx.Click(heading);
+        var entries = ctx.AllByClass("fl-menubar-entry");
+        Assert.Equal(new[] { "true", "false", "true", "false" },
+            entries.Select(row => row.GetAttribute("aria-checked")).ToArray());
+        Assert.True(landscape.IsChecked);
+        Assert.False(portrait.IsChecked);
+        Assert.True(small.IsChecked);
+        Assert.False(large.IsChecked);
+    }
+
+
+    [Fact]
+    public void MenuBarUpwardRevealKeepsItsLowerEdgeAttachedToTheHeading()
+    {
+        using var ctx = Mount(new Div
+        {
+            Style = "margin-top:376px",
+            Children = [new MenuBar(new MenuBarItem("File", new MenuFlyoutItem("New"),
+                new MenuFlyoutItem("Open"), new MenuFlyoutItem("Save"), new MenuFlyoutItem("Exit")))]
+        });
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        ctx.Click(Assert.Single(ctx.AllByClass("fl-menu-heading")));
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        var popup = Assert.Single(ctx.AllByClass("aw-menu-content"));
+        Assert.Equal("top", popup.GetAttribute("data-side"));
+        var start = popup.GetBoundingClientRect();
+        var startBottom = start.Bottom - popup.ComputedStyle!.ClipPath.InsetBottom.Resolve((float)start.Height);
+        clock.Advance(TimeSpan.FromMilliseconds(70));
+        ctx.Host.RunFrame();
+        var moving = popup.GetBoundingClientRect();
+        var movingBottom = moving.Bottom - popup.ComputedStyle!.ClipPath.InsetBottom.Resolve((float)moving.Height);
+        clock.Advance(TimeSpan.FromMilliseconds(300));
+        ctx.Host.RunFrame();
+        var settled = popup.GetBoundingClientRect();
+        Assert.InRange(start.Y - settled.Y, settled.Height * .43, settled.Height * .51);
+        Assert.InRange(startBottom - settled.Bottom, -1, 1);
+        Assert.InRange(movingBottom - settled.Bottom, -1, 1);
+        Assert.InRange(moving.Y, settled.Y, start.Y);
+    }
+
+
+    [Fact]
+    public void MenuBarLiveReducedMotionSettlesOpenCascadeAndCancelsExit()
+    {
+        using var ctx = Mount(new MenuBar(new MenuBarItem("File",
+            new MenuFlyoutSubItem("New", new MenuFlyoutItem("Plain Text Document")),
+            new MenuFlyoutItem("Save"))));
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        ctx.Key(PhysicalKey.Tab, "Tab");
+        var heading = Assert.Single(ctx.AllByClass("fl-menu-heading"));
+        ctx.Key(PhysicalKey.ArrowDown, "ArrowDown");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var parent = Assert.Single(ctx.AllByClass("aw-menu-content"));
+        Assert.Contains("fl-menubar-reveal", parent.ComputedStyle!.AnimationName);
+        clock.Advance(TimeSpan.FromMilliseconds(320));
+        ctx.Host.RunFrame();
+
+        ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var cascade = Assert.Single(ctx.AllByClass("aw-menu-content"), e => !ReferenceEquals(e, parent));
+        Assert.Contains("fl-menubar-reveal", cascade.ComputedStyle!.AnimationName);
+        var child = Assert.Single(ctx.AllByClass("fl-menubar-cascade-entry"));
+        Assert.Same(child, ctx.Host.Root.FocusManager.FocusedElement);
+
+        Assert.True(ctx.Host.Pipeline.SetPrefersReducedMotion(true));
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        Assert.DoesNotContain("fl-menubar-reveal", parent.ComputedStyle!.AnimationName);
+        Assert.DoesNotContain("fl-menubar-reveal", cascade.ComputedStyle!.AnimationName);
+        Assert.Equal(0f, cascade.ComputedStyle.ClipPath.InsetTop.Resolve((float)cascade.GetBoundingClientRect().Height));
+        Assert.Same(child, ctx.Host.Root.FocusManager.FocusedElement);
+        ctx.Key(PhysicalKey.Escape, "Escape");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Same(parent, Assert.Single(ctx.AllByClass("aw-menu-content")));
+
+        Assert.True(ctx.Host.Pipeline.SetPrefersReducedMotion(false));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        ctx.Key(PhysicalKey.Escape, "Escape");
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        Assert.Contains(ctx.AllByClass("aw-menu-content"), p => p.GetAttribute("data-state") == "closed");
+        Assert.True(ctx.Host.Pipeline.SetPrefersReducedMotion(true));
+        for (int i = 0; i < 5; i++) ctx.Host.RunFrame();
+        Assert.Empty(ctx.AllByClass("aw-menu-content"));
+        Assert.Same(heading, ctx.Host.Root.FocusManager.FocusedElement);
+    }
+
+
+    [Theory]
+    [InlineData("hover")]
+    [InlineData("leave")]
+    [InlineData("click")]
+    [InlineData("keyboard")]
+    public void MenuBarCascadeSeparatesMouseDwellFromExplicitOpening(string gesture)
+    {
+        using var ctx = Mount(new MenuBar(new MenuBarItem("File",
+            new MenuFlyoutSubItem("New", new MenuFlyoutItem("Plain Text Document")),
+            new MenuFlyoutItem("Open"))), reduceMotion: true);
+        var clock = new ManualUIClock();
+        ctx.Host.Root.Clock = clock;
+        ctx.Click(Assert.Single(ctx.AllByClass("fl-menu-heading")));
+        for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        var rows = ctx.AllByClass("fl-menubar-entry");
+        Assert.Equal(2, rows.Count);
+        var branch = rows[0];
+
+        void Move(Element row)
+        {
+            ctx.Host.Root.Input.DispatchPointer(new RawPointerEvent(RawPointerEventType.Move,
+                PointerType.Mouse, 1, row.GetBoundingClientRect().Center,
+                PointerButtons.None, PointerButtons.None, KeyModifiers.None, clock.Now), row);
+            ctx.Host.RunFrame();
+        }
+
+        void Advance(int ms)
+        {
+            clock.Advance(TimeSpan.FromMilliseconds(ms));
+            for (int i = 0; i < 4; i++) ctx.Host.RunFrame();
+        }
+
+        void Closed()
+        {
+            Assert.Equal("false", branch.GetAttribute("aria-expanded"));
+            Assert.Empty(ctx.AllByClass("fl-menubar-cascade-entry"));
+        }
+
+        void Open()
+        {
+            Assert.Equal("true", branch.GetAttribute("aria-expanded"));
+            Assert.Single(ctx.AllByClass("fl-menubar-cascade-entry"));
+        }
+
+        Move(branch);
+        Closed();
+        if (gesture == "click")
+        {
+            ctx.Click(branch);
+            Advance(0);
+            Open();
+            return;
+        }
+        if (gesture == "keyboard")
+        {
+            ctx.Key(PhysicalKey.ArrowRight, "ArrowRight");
+            Advance(0);
+            Open();
+            return;
+        }
+
+        Advance(70);
+        Closed();
+        if (gesture == "leave")
+        {
+            Move(rows[1]);
+            Advance(450);
+            Closed();
+            Move(branch);
+            Advance(70);
+            Closed();
+        }
+        Advance(29);
+        Closed();
+        Advance(2);
+        Open();
+    }
+
 }
