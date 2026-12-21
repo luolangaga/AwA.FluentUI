@@ -1,0 +1,70 @@
+name: Gallery NativeAOT package matrix
+on:
+  push:
+    branches: [release/native-aot-preview-4]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            runner: windows-2025
+          - rid: linux-x64
+            runner: ubuntu-24.04
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+          - rid: osx-arm64
+            runner: macos-15
+          - rid: osx-x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Linux prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clang zlib1g-dev xvfb xauth x11-utils
+      - name: Compile and package NativeAOT
+        shell: pwsh
+        run: |
+          dotnet publish samples/AwA.FluentUI.Gallery.Desktop -c Release -r ${{ matrix.rid }} --self-contained true -p:AwAGalleryNativeAot=true -o native
+          if ($LASTEXITCODE -ne 0) { throw "NativeAOT publish failed" }
+          python tools/package-gallery-nativeaot.py ${{ matrix.rid }} native packages
+          if ($LASTEXITCODE -ne 0) { throw "Native binary verification failed" }
+      - name: Linux X11 startup
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p smoke
+          tar -xzf packages/*.tar.gz -C smoke
+          xvfb-run -a bash -eu -o pipefail -c '
+            unset WAYLAND_DISPLAY
+            export XDG_SESSION_TYPE=x11 XDG_CONFIG_HOME="$(mktemp -d)"
+            smoke/AwA.FluentUI.Gallery/AwA.FluentUI.Gallery.Desktop --software > gallery-smoke.log 2>&1 &
+            app=$!
+            trap "kill $app 2>/dev/null || true" EXIT
+            for i in {1..50}; do
+              if ! kill -0 "$app" 2>/dev/null; then cat gallery-smoke.log; exit 1; fi
+              if xwininfo -name "AwA.FluentUI Gallery" >window.log 2>/dev/null && grep -q IsViewable window.log; then
+                grep -E "Width|Height|Map State" window.log
+                exit 0
+              fi
+              sleep .2
+            done
+            cat gallery-smoke.log
+            exit 1
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NativeAOT-${{ matrix.rid }}
+          path: packages/*
+          if-no-files-found: error
+          retention-days: 7
